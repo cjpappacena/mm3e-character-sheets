@@ -1,0 +1,268 @@
+<form class="{{cssClass}} mm3cs-form" data-palette="{{palette}}" data-theme="{{theme}}" autocomplete="off">
+  <header class="mm3cs-banner">
+    {{#if token}}
+      <button type="button" class="mm3cs-portrait-open" data-command="token-image" aria-label="{{#if unlocked}}Change{{else}}View{{/if}} {{name}} token image"><img src="{{token}}" alt=""></button>
+    {{/if}}
+    <div class="mm3cs-banner-name">
+    {{#if unlocked}}
+      <label class="mm3cs-actor-name">Actor Name
+        <input type="text" data-identity-field="name" value="{{name}}" required>
+      </label>
+    {{else}}
+      <h1>{{name}}</h1>
+    {{/if}}
+    {{#if canSeeIdentity}}{{identity.name}}{{#if identity.secret}} · Secret Identity{{else}} · Public Identity{{/if}}{{else}}Secret Identity{{/if}}</div>
+    <strong class="mm3cs-type">{{characterType}}</strong>
+    {{#if unlocked}}<label class="mm3cs-power-level">PL <input type="number" name="system.puissance" value="{{powerLevel}}" min="0" step="1" aria-label="Power Level"></label>
+    {{else}}<strong>PL {{powerLevel}}</strong>{{/if}}
+    {{#if editable}}
+      {{#if unlocked}}<button type="button" data-command="show-misc" aria-pressed="{{showMisc}}">Show Misc</button>{{/if}}
+      <button type="button" data-command="lock" title="{{#if unlocked}}Lock editing{{else}}Unlock editing{{/if}}">
+        <i class="fa-solid {{#if unlocked}}fa-lock-open{{else}}fa-lock{{/if}}" aria-hidden="true"></i>
+        {{#if unlocked}}Save &amp; Lock{{else}}Unlock{{/if}}
+      </button>
+    {{/if}}
+  </header>
+  <nav class="mm3cs-tabs tabs">
+    <a class="item" data-tab="main">Main</a><a class="item" data-tab="reference">Advantages &amp; Equipment</a>
+    <a class="item" data-tab="powers">Powers</a><a class="item" data-tab="info">Info</a>
+  </nav>
+  <div class="mm3cs-pages">
+    <section class="tab" data-tab="main">
+      <div class="mm3cs-abilities">{{#each abilities}}
+        {{#if ../unlocked}}
+          <div class="mm3cs-ability">
+            <span class="mm3cs-ability-name">{{label}}</span>
+            <div class="mm3cs-score-edit">
+              <label class="mm3cs-score-part">Rank <input class="mm3cs-rank" type="number" step="1" data-ability="{{key}}" value="{{base}}" {{#if absent}}placeholder="—" data-step-base="-5"{{/if}} aria-label="{{rollName}} base rank"></label>
+              {{#if @root.showMisc}}{{#unless absent}}{{> mm3cs-score-misc name=rollName}}{{/unless}}{{/if}}
+              <span class="mm3cs-score-part">Total <b>{{value}}</b></span>
+            </div>
+          </div>
+        {{else if ../editable}}
+          {{#unless absent}}
+            <button class="mm3cs-ability" type="button" data-command="check" data-name="{{rollName}}" data-total="{{value}}" aria-label="Roll {{rollName}}, {{value}}">
+              <span class="mm3cs-ability-name">{{label}}</span><b class="mm3cs-ability-value">{{value}}</b>
+            </button>
+          {{else}}
+            <div class="mm3cs-ability" title="{{rollName}} is absent">
+              <span class="mm3cs-ability-name">{{label}}</span><b class="mm3cs-ability-value">{{value}}</b>
+            </div>
+          {{/unless}}
+        {{else}}
+          <div class="mm3cs-ability">
+            <span class="mm3cs-ability-name">{{label}}</span><b class="mm3cs-ability-value">{{value}}</b>
+          </div>
+        {{/if}}
+      {{/each}}</div>
+      <section class="mm3cs-panel"><h2>Combat Status</h2>
+        <div class="mm3cs-status">
+          <div class="mm3cs-status-counter">Hero Points <b>{{heroPoints}}</b>
+            {{#if canSpendHeroPoints}}{{> mm3cs-status-stepper key="heroisme" add="Add hero point" remove="Remove hero point"}}{{/if}}
+          </div>
+          <div class="mm3cs-status-counter">Bruises <b>{{bruises}}</b>
+            {{#if editable}}{{> mm3cs-status-stepper key="blessure" add="Add bruise" remove="Remove bruise"}}{{/if}}
+          </div>
+          <div class="mm3cs-status-conditions">Conditions: <span>{{#each conditions}}<span class="mm3cs-tag">{{label}}</span>{{else}}—{{/each}}</span></div>
+        </div>
+      </section>
+      <div class="mm3cs-grid">
+        <section class="mm3cs-panel">
+          <h2>Actions {{#if unlocked}}<span class="mm3cs-action-toolbar"><span>Initiative {{initiative}}</span><button type="button" data-command="configure-action">Add Action</button></span>{{else if editable}}<button class="mm3cs-check" type="button" data-command="check" data-name="Initiative" data-total="{{initiativeTotal}}">Initiative {{initiative}}</button>{{else}}<span>Initiative {{initiative}}</span>{{/if}}</h2>
+          <div class="attaque mm3cs-actions{{#if unlocked}} mm3cs-edit-actions{{/if}}">
+            <div class="mm3cs-action-entry">
+            <div class="mm3cs-action mm3cs-column-head"><span>Name</span><span>Bonus</span><span>Rank</span><span>Effect</span><span>Range</span><span>Area</span><span>Crit</span></div>
+            </div>
+            {{#each actions}}
+              <div class="mm3cs-action-entry{{#if exceedsPowerLevel}} mm3cs-action-over-limit{{/if}}">
+              {{#if ../editable}}{{#unless unavailable}}
+                {{#if attack}}<a role="button" tabindex="0" {{#if builtin}}data-mm3cs-basic{{/if}} class="roll mm3cs-action" data-type="attaque" data-id="{{id}}" data-name="{{name}}" data-total="{{score}}" data-strattaque="{{strategyAttack}}" data-streffet="{{strategyEffect}}">
+                {{else}}<a role="button" tabindex="0" class="rollPwr mm3cs-action" data-id="{{id}}">{{/if}}
+              {{else}}<div class="mm3cs-action mm3cs-unavailable" title="Unavailable in the current Power Grouping">{{/unless}}
+              {{else}}<div class="mm3cs-action">{{/if}}
+              <span>{{name}}</span><span>{{bonus}}</span><span>{{rank}}</span><span>{{effect}}</span><span>{{range}}</span><span>{{area}}</span><span>{{crit}}</span>
+              {{#if ../editable}}{{#unless unavailable}}</a>{{else}}</div>{{/unless}}{{else}}</div>{{/if}}
+              {{#if ../unlocked}}{{#if configurable}}<button type="button" data-command="configure-action" data-key="{{id}}" aria-label="Edit {{name}}">Edit</button>{{/if}}{{/if}}
+              {{#if failureNotes.length}}<details class="mm3cs-action-notes">
+                <summary>Failure effects for {{name}}</summary>
+                <ul>{{#each failureNotes}}<li>Degree {{degree}} — {{text}}</li>{{/each}}</ul>
+              </details>{{/if}}
+              </div>
+            {{else}}<p>No actions listed</p>{{/each}}
+          </div>
+        </section>
+        <div>
+          <section class="mm3cs-panel"><h2>Defense</h2>
+          {{#each defenses}}
+            {{#if ../unlocked}}
+              <div class="mm3cs-line mm3cs-defense-edit{{#if exceedsPowerLevel}} mm3cs-over-limit{{/if}}">
+                <div class="mm3cs-score-part"><strong>{{label}}</strong><span>Total <b>{{value}}</b></span></div>
+                <div class="mm3cs-score-edit">
+                  <span class="mm3cs-score-part">Ability <span>{{ability}}</span></span>
+                  <label class="mm3cs-score-part">Rank <input class="mm3cs-rank" type="number" min="0" step="1" data-rank-path="{{rankPath}}" value="{{base}}" aria-label="{{label}} base rank"></label>
+                  {{#if @root.showMisc}}{{> mm3cs-score-misc name=label}}{{/if}}
+                </div>
+              </div>
+            {{else if ../editable}}
+              <button type="button" class="mm3cs-check mm3cs-line{{#if exceedsPowerLevel}} mm3cs-over-limit{{/if}}" data-command="check" data-name="{{label}}" data-total="{{value}}"><span>{{label}}</span><b>{{value}}</b></button>
+            {{else}}<div class="mm3cs-line{{#if exceedsPowerLevel}} mm3cs-over-limit{{/if}}"><span>{{label}}</span><b>{{value}}</b></div>{{/if}}
+          {{/each}}</section>
+          <section class="mm3cs-panel"><h2>Movement</h2>
+          {{#each movement}}
+            <div class="mm3cs-line">{{#if ../editable}}<button type="button" data-command="movement" data-key="{{key}}" aria-pressed="{{selected}}">{{name}}</button>{{else}}{{name}}{{/if}}
+              <span>Rank {{rank}} · {{distance}} {{distanceUnit}} / round</span></div>
+          {{/each}}</section>
+        </div>
+      </div>
+      <div class="mm3cs-grid mm3cs-bottom">
+        <section class="mm3cs-panel"><h2>Skills</h2><div class="mm3cs-skills">
+          {{> mm3cs-skill-table rows=leftSkills editable=editable unlocked=unlocked}}{{> mm3cs-skill-table rows=rightSkills editable=editable unlocked=unlocked}}
+        </div>
+        {{#if unlocked}}<div class="mm3cs-toolbar" aria-label="Add skill specialty">
+          {{#each specialtyTypes}}<button type="button" data-command="add-specialty" data-key="{{key}}">Add {{label}}</button>{{/each}}
+        </div>{{/if}}
+        </section>
+        <section class="mm3cs-panel"><h2>Combat Maneuvers</h2>
+          {{#each maneuvers}}
+            <div class="mm3cs-line mm3cs-maneuver"><span><strong>{{name}}</strong><small>{{hint}}</small></span>
+              <span role="group" aria-label="{{name}}">{{#each steps}}
+                <button type="button" data-command="maneuver" data-key="{{../key}}" data-value="{{value}}" aria-pressed="{{selected}}" {{#unless ../../editable}}disabled{{/unless}}>{{value}}</button>
+              {{/each}}</span></div>
+          {{/each}}
+          {{#if editable}}<div class="mm3cs-toolbar mm3cs-maneuver-footer"><button type="button" data-command="reset-maneuvers">Reset Maneuvers</button></div>{{/if}}
+        </section>
+      </div>
+    </section>
+    <section class="tab" data-tab="reference">
+      <section class="mm3cs-panel"><h2>Advantages <span>Rank</span></h2>
+        {{#if unlocked}}<div class="mm3cs-toolbar"><button type="button" data-command="create-item" data-key="talent">Add Advantage</button></div>{{/if}}
+        {{#each advantages}}<details><summary data-item="{{id}}"><strong>{{name}}</strong> <b>{{rank}}</b></summary><p>{{text}}</p>
+          <div class="mm3cs-toolbar">
+            <button type="button" data-command="item" data-item="{{id}}">Open Advantage Sheet</button>
+            {{#if ../unlocked}}<button type="button" data-command="delete-item" data-key="{{id}}" aria-label="Delete {{name}}">Delete</button>{{/if}}
+          </div></details>
+        {{else}}<p>No advantages listed</p>{{/each}}
+      </section>
+      <section class="mm3cs-panel" data-equipment-drop><h2>Equipment <span>Cost</span></h2>
+        {{#if unlocked}}<div class="mm3cs-toolbar"><button type="button" data-command="create-item" data-key="equipement">Add Equipment</button></div>{{/if}}
+        {{#each equipment}}<details><summary data-item="{{id}}"><strong>{{name}}</strong> <b>{{rank}}</b></summary><p>{{text}}</p>
+          <div class="mm3cs-toolbar">
+            <button type="button" data-command="item" data-item="{{id}}">Open Equipment Sheet</button>
+            {{#if ../unlocked}}<button type="button" data-command="delete-item" data-key="{{id}}" aria-label="Delete {{name}}">Delete</button>{{/if}}
+          </div></details>
+        {{/each}}
+        {{#each equipmentAssets}}<details><summary {{#if available}}data-asset="{{uuid}}"{{/if}}><strong>{{name}}</strong>
+          {{#if available}}<span class="mm3cs-tag">{{label}}</span> <b title="Source sheet cost">{{cost}} EP</b>{{/if}}</summary>
+          <div class="mm3cs-toolbar">
+            {{#if available}}<button type="button" data-command="open-equipment-asset" data-asset="{{uuid}}">Open {{label}} Sheet</button>{{/if}}
+            {{#if ../unlocked}}<button type="button" data-command="unlink-equipment-asset" data-asset="{{uuid}}">Remove Link</button>{{/if}}
+          </div></details>{{/each}}
+        {{#unless equipment.length}}{{#unless equipmentAssets.length}}
+          <p>{{#if unlocked}}Drop Equipment, a Vehicle, or Headquarters here.{{else}}No equipment listed{{/if}}</p>
+        {{/unless}}{{/unless}}
+      </section>
+    </section>
+    <section class="tab" data-tab="powers">
+      <section class="mm3cs-panel"><h2>Powers <span>Descriptors</span></h2>
+      {{#if unlocked}}<div class="mm3cs-toolbar">
+        <button type="button" data-command="create-item" data-key="pouvoir">Add Power</button>
+        <button type="button" data-command="edit-power-set">Add Power Grouping</button>
+        <button type="button" data-command="generate-actions">Generate Actions</button>
+      </div>{{/if}}
+      {{#each powers}}{{> mm3cs-power}}{{else}}<p>No powers listed</p>{{/each}}</section>
+    </section>
+    <section class="tab" data-tab="info">
+      <div class="mm3cs-info">
+        <aside>
+          {{#if portrait}}
+            {{#if unlocked}}<img class="mm3cs-portrait" src="{{portrait}}" alt="{{name}}" data-edit="img" title="Change portrait">
+            {{else}}<button type="button" class="mm3cs-portrait-open" data-command="show-portrait" aria-label="View {{name}} portrait"><img class="mm3cs-portrait" src="{{portrait}}" alt=""></button>{{/if}}
+          {{/if}}
+          <section class="mm3cs-panel"><h2>Power Points</h2>
+            {{#each costs}}<div class="mm3cs-line"><span>{{label}}</span><b>{{value}}</b></div>{{/each}}
+          </section>
+          {{#if plWarnings.length}}
+            <section class="mm3cs-panel"><h2>Power Level Warnings</h2>
+              <ul class="mm3cs-pl-warnings">
+                {{#each plWarnings}}<li>{{label}} · {{value}} (limit {{limit}})</li>{{/each}}
+              </ul>
+            </section>
+          {{/if}}
+          {{#if gm}}
+            <section class="mm3cs-panel"><h2>Import</h2>
+              <p>Preview a Hero Lab XML file or portfolio.</p>
+              <div class="mm3cs-toolbar">
+                <button type="button" data-command="import-hero-lab-current">Import to Current Actor</button>
+                <button type="button" data-command="import-hero-lab-new">Import to New Actor</button>
+              </div>
+            </section>
+          {{/if}}
+        </aside>
+        <div>
+          <div class="mm3cs-bio-tiles">
+            {{#each infoFields}}
+              {{#if ../unlocked}}
+                <label class="mm3cs-ability">
+                  <span class="mm3cs-ability-name">{{label}}</span>
+                  <span class="mm3cs-ability-value"><input type="text" name="system.{{key}}" value="{{value}}"></span>
+                </label>
+              {{else}}
+                <div class="mm3cs-ability">
+                  <span class="mm3cs-ability-name">{{label}}</span>
+                  <b class="mm3cs-ability-value">{{#if value}}{{value}}{{else}}—{{/if}}</b>
+                </div>
+              {{/if}}
+            {{/each}}
+          </div>
+          <div class="mm3cs-info-fields">
+            {{#if languages}}<div><strong>Languages</strong> {{languages}}</div>{{/if}}
+            {{#if unlocked}}
+              <label>Identity Name<input type="text" data-identity-field="identity" value="{{identity.name}}"></label>
+              <label>Identity:<select data-identity-field="visibility">
+                <option value="public" {{#unless identity.secret}}selected{{/unless}}>Public</option>
+                <option value="secret" {{#if identity.secret}}selected{{/if}}>Secret</option>
+              </select></label>
+            {{/if}}
+            {{#if gm}}{{#if unlocked}}
+              <label>Character Type:<select data-character-type>
+                {{#each characterTypes}}<option value="{{type}}" {{#if selected}}selected{{/if}}>{{type}}</option>{{/each}}
+              </select></label>
+            {{/if}}{{/if}}
+          </div>
+          {{#if unlocked}}
+          <section class="mm3cs-panel"><h2>Sheet Appearance</h2><div class="mm3cs-toolbar" role="group" aria-label="Character sheet color palette">
+            {{#each palettes}}<button type="button" data-command="palette" data-key="{{key}}" aria-pressed="{{selected}}"><span class="mm3cs-swatch" data-color="{{key}}" aria-hidden="true"></span>{{name}}</button>{{/each}}
+          </div><div class="mm3cs-toolbar" role="group" aria-label="Character sheet theme">
+            {{#each themes}}<button type="button" data-command="theme" data-key="{{key}}" aria-pressed="{{selected}}">{{name}}</button>{{/each}}
+          </div></section>
+          {{/if}}
+          <section class="mm3cs-panel mm3cs-rich-text">
+            <h2>Description</h2>
+            {{#if unlocked}}{{editor description target="system.description" engine="prosemirror" button=true editable=true}}
+            {{else}}<div class="mm3cs-rich">{{{descriptionHTML}}}</div>{{/if}}
+          </section>
+          <section class="mm3cs-panel mm3cs-rich-text">
+            <h2>Origin</h2>
+            {{#if unlocked}}{{editor origin target="system.historique" engine="prosemirror" button=true editable=true}}
+            {{else}}<div class="mm3cs-rich">{{{originHTML}}}</div>{{/if}}
+          </section>
+          <section class="mm3cs-panel mm3cs-rich-text"><h2>Complications</h2>
+            {{#each complications}}
+              <div class="mm3cs-complication{{#if ../unlocked}} mm3cs-complication-edit{{/if}}">
+              {{#if ../unlocked}}
+                <input aria-label="Complication name" name="system.complications.{{key}}.label" value="{{label}}">
+                <button type="button" data-command="remove-complication" data-key="{{key}}" aria-label="Remove complication">×</button>
+                {{editor description target=descriptionPath engine="prosemirror" button=true editable=true}}
+              {{else}}<strong>{{label}}</strong><div class="mm3cs-rich">{{{descriptionHTML}}}</div>{{/if}}
+              </div>
+            {{/each}}
+            {{#if unlocked}}<div class="mm3cs-toolbar"><button type="button" data-command="add-complication">Add Complication</button></div>{{/if}}
+          </section>
+        </div>
+      </div>
+    </section>
+  </div>
+</form>
+
+
+

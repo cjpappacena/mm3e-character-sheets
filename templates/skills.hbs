@@ -1,0 +1,31 @@
+<table class="mm3cs-skill-table">
+  <thead><tr><th scope="col">Name</th><th scope="col" title="Ability">Abl</th><th scope="col" title="Ability contribution">Mod</th><th scope="col">Rank</th><th scope="col">Total</th></tr></thead>
+  <tbody>{{#each rows}}
+    <tr class="{{#if disabled}}unavailable {{/if}}{{#if exceedsPowerLevel}}mm3cs-over-limit{{/if}}" {{#if disabled}}title="Requires training"{{else if exceedsPowerLevel}}title="Exceeds power level limit"{{/if}}>
+      <td>
+        {{#if ../unlocked}}
+          {{#if namePath}}
+            <label class="mm3cs-specialty">{{family}}
+              <input type="text" data-specialty-name="{{namePath}}" value="{{skillLabel}}" placeholder="Descriptor" aria-label="{{family}} descriptor">
+            </label>
+            {{#if linkOptions.length}}
+              <select data-link-skill data-skill-type="{{key}}" data-skill-index="{{index}}" aria-label="Link {{name}} to an attack">
+                <option value="">Link to an attack…</option>
+                {{#each linkOptions}}<option value="{{index}}">{{label}}</option>{{/each}}
+              </select>
+            {{/if}}
+            {{#each linkedAttacks}}
+              <button class="mm3cs-specialty-link" type="button" data-command="unlink-skill" data-key="{{index}}" data-skill-type="{{../key}}" data-skill-index="{{../index}}" aria-label="Unlink {{label}}" title="Unlink {{label}}">{{label}} ×</button>
+            {{/each}}
+          {{else}}{{name}}{{/if}}
+          {{#if @root.showMisc}}{{#if miscPath}}<div class="mm3cs-score-edit">{{> mm3cs-score-misc}}</div>{{/if}}{{/if}}
+        {{else if ../editable}}
+          {{#unless disabled}}<button class="mm3cs-check" type="button" data-command="check" data-name="{{name}}" data-total="{{score}}">{{name}}</button>{{else}}{{name}}{{/unless}}
+        {{else}}{{name}}{{/if}}
+      </td>
+      <td>{{ability}}</td><td>{{mod}}</td>
+      <td>{{#if ../unlocked}}{{#if rankPath}}<input class="mm3cs-rank" type="number" min="0" step="1" data-rank-path="{{rankPath}}" value="{{ranks}}" aria-label="{{name}} ranks">{{else}}—{{/if}}{{else}}{{ranks}}{{/if}}</td>
+      <td>{{total}}</td>
+    </tr>
+  {{/each}}</tbody>
+</table>

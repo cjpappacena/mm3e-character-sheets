@@ -1,0 +1,84 @@
+<div class="mm3cs-form mm3cs-action-fields" data-palette="{{palette}}" data-theme="{{theme}}">
+  <section class="mm3cs-panel">
+    <h2>Action</h2>
+    <div class="mm3cs-item-fields">
+      <label>Name <input name="name" value="{{attack.label}}" required autofocus></label>
+      <label>Effect <select name="effectType">{{#each types}}<option value="{{key}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select></label>
+    </div>
+    <div class="mm3cs-item-fields">
+      {{#if abilities.length}}<label>Linked Ability <select name="ability"><option value="">None</option>
+        {{#each abilities}}<option value="{{key}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}
+      </select></label>{{/if}}
+      <label>Linked Power <select name="power"><option value="">None</option>
+        {{#each powers}}<option value="{{key}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}
+      </select></label>
+      <label data-action-visible="linkedRank">Effect Modifier <input type="number" step="1" name="effect modifier" value="{{attack.mod.eff}}" required></label>
+    </div>
+  </section>
+  <section class="mm3cs-panel">
+    <h2>Attack Roll</h2>
+    <div class="mm3cs-toolbar">
+      <label><input type="checkbox" name="attackRoll" {{#unless attack.settings.noatk}}checked{{/unless}}> Requires an attack roll</label>
+      <label data-action-visible="rolled"><input type="checkbox" name="criticals" {{#unless attack.settings.nocrit}}checked{{/unless}}> Can critically hit</label>
+    </div>
+    <div class="mm3cs-item-fields" data-action-visible="rolled">
+      {{#if character}}<label>Attack Range <select name="attackRange">
+        {{#each ranges}}<option value="{{key}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}
+      </select><small>A combat specialty sets its own range.</small></label>{{/if}}
+      <label>Target Defense <select name="targetDefense">
+        {{#each passive}}<option value="{{key}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}
+      </select></label>
+      <label>Combat Specialty <select name="skill"><option value="">None</option>
+        {{#each skills}}<option value="{{id}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}
+      </select><small>Add the ranks of a trained Close Combat or Ranged Combat specialty.</small></label>
+      <label data-action-visible="bonus">Attack Bonus <input type="number" name="attack bonus" value="{{attack.attaque}}" step="1" required>
+        <small>The full bonus added to the d20 when no specialty is selected.</small></label>
+      <label data-action-visible="skillBonus">Attack Modifier <input type="number" name="attack modifier" value="{{attack.mod.atk}}" step="1" required>
+        <small>An optional adjustment to the calculated attack bonus.</small></label>
+      <label data-action-visible="critical">Critical Threshold <input type="number" name="critical threshold" value="{{attack.critique}}" min="1" max="20" step="1" required></label>
+    </div>
+    <div class="mm3cs-toolbar"><label><input type="checkbox" name="area" {{#if attack.area.has}}checked{{/if}}> Area effect</label></div>
+    <div class="mm3cs-item-fields" data-action-visible="area">
+      <label>Dodge DC Adjustment <input type="number" name="Dodge DC adjustment" value="{{attack.area.esquive}}" step="1" required></label>
+    </div>
+  </section>
+
+  {{#each effects}}
+    <section class="mm3cs-panel" data-action-visible="{{key}}">
+      <h2>{{label}} Resistance</h2>
+      <div class="mm3cs-item-fields">
+        <label>Resistance <select name="{{key}} resistance">
+          {{#each resistances}}<optgroup label="{{label}}">
+            {{#each options}}<option value="{{key}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}
+          </optgroup>{{/each}}
+        </select></label>
+        <label>Base DC <input type="number" name="{{key}} base DC" value="{{save.defense}}" min="0" step="1" required></label>
+        <label data-action-visible="manualRank">Effect Rank <input type="number" name="{{key}} rank" value="{{save.effet}}" min="0" step="1" required></label>
+      </div>
+      {{#if degrees.length}}
+        <ul class="mm3cs-affliction-selected">
+          {{#each degrees}}<li>Degree {{degree}} · <span data-affliction-summary="{{degree}}"></span></li>{{/each}}
+        </ul>
+      <details class="mm3cs-action-degrees">
+        <summary>Degrees of Failure</summary>
+        {{#each degrees}}
+          <div class="mm3cs-item-fields">
+            <label>Degree {{degree}} Conditions <select name="{{../key}} outcomes {{degree}}" size="4" multiple>
+              {{#each statuses}}<option value="{{id}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}
+            </select></label>
+          </div>
+        {{/each}}
+      </details>{{/if}}
+    </section>
+  {{/each}}
+
+  {{{extensionFields}}}
+  <section class="mm3cs-panel" data-action-visible="other">
+    <div class="mm3cs-item-fields" data-action-visible="manualRank">
+      <label>Effect Rank <input type="number" name="other rank" value="{{attack.effet}}" min="0" step="1" required></label>
+    </div>
+  </section>
+  <section class="mm3cs-panel">
+    <div class="mm3cs-item-fields"><label>Notes <textarea name="description">{{attack.text}}</textarea></label></div>
+  </section>
+</div>

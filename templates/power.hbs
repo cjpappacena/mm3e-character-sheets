@@ -1,0 +1,96 @@
+<div class="mm3cs-power-entry">
+  <div class="mm3cs-power-controls">
+    <button type="button" class="mm3cs-power-roll" data-command="use-power" aria-label="Use {{name}}" title="Use {{name}}"
+      {{#if @root.editable}}{{#unless uses.length}}disabled{{/unless}}{{else}}disabled{{/if}}>
+      <i class="fa-solid fa-dice-d20" aria-hidden="true"></i>
+    </button>
+    {{#if @root.editable}}
+      {{#if option.valid}}
+        {{#if option.dynamic}}
+          <button type="button" class="mm3cs-power-toggle" data-command="select-power-set-option" data-key="{{option.parent}}" data-value="{{id}}"
+            aria-label="Allocate {{name}}" title="Allocate {{name}}">
+            <i class="fa-solid {{#if option.active}}fa-toggle-on{{else}}fa-toggle-off{{/if}}" aria-hidden="true"></i>
+          </button>
+        {{else}}
+          {{#if option.showSelection}}
+          <button type="button" class="mm3cs-power-toggle" data-command="select-power-set-option" data-key="{{option.parent}}" data-value="{{id}}"
+            {{#if option.active}}disabled aria-label="{{name}} selected" title="{{name}} selected"
+            {{else}}aria-label="Select {{name}}" title="Select {{name}}"{{/if}}>
+            <i class="fa-solid {{#if option.active}}fa-toggle-on{{else}}fa-toggle-off{{/if}}" aria-hidden="true"></i>
+          </button>
+          {{/if}}
+        {{/if}}
+      {{else if canToggle}}
+        {{#if set}}
+          <button type="button" class="mm3cs-power-toggle" data-command="toggle-power-set" data-key="{{id}}"
+            aria-label="Toggle {{name}}" title="{{#if active}}Deactivate{{else}}Activate{{/if}} {{name}}" aria-pressed="{{#if mixed}}mixed{{else}}{{active}}{{/if}}">
+            <i class="fa-solid {{#if active}}fa-toggle-on{{else}}fa-toggle-off{{/if}}" aria-hidden="true"></i>
+          </button>
+        {{else}}
+          <div class="summary" data-item-id="{{id}}">
+            <button type="button" class="mm3cs-power-toggle pwrActivate" aria-label="Toggle {{name}}"
+              title="{{#if active}}Deactivate{{else}}Activate{{/if}} {{name}}" aria-pressed="{{active}}">
+              <i class="fa-solid {{#if active}}fa-toggle-on{{else}}fa-toggle-off{{/if}}" aria-hidden="true"></i>
+            </button>
+          </div>
+        {{/if}}
+      {{else}}
+        <button type="button" class="mm3cs-power-toggle" aria-label="Activation unavailable for {{name}}" title="Activation unavailable" disabled>
+          <i class="fa-solid fa-toggle-off" aria-hidden="true"></i>
+        </button>
+      {{/if}}
+    {{else}}
+      <button type="button" class="mm3cs-power-toggle" aria-label="Activation unavailable for {{name}}" title="Activation unavailable" disabled>
+        <i class="fa-solid fa-toggle-off" aria-hidden="true"></i>
+      </button>
+    {{/if}}
+  </div>
+  {{#if @root.editable}}
+    {{#if uses.length}}
+      <div class="attaque mm3cs-power-dispatch" hidden>
+        {{#each uses}}
+          {{#if attack}}
+            <a class="roll" data-type="attaque" data-id="{{id}}" data-name="{{name}}" data-total="{{score}}" data-strattaque="{{strategyAttack}}" data-streffet="{{strategyEffect}}"></a>
+          {{else}}
+            <a class="rollPwr" data-id="{{id}}"></a>
+          {{/if}}
+        {{/each}}
+      </div>
+    {{/if}}
+  {{/if}}
+  <details class="mm3cs-power" {{#if set}}data-power-set="{{id}}" {{#if open}}open{{/if}}{{/if}}>
+    <summary {{#unless set}}data-item="{{id}}"{{/unless}}
+      {{#if @root.unlocked}}draggable="true" data-set-member="{{id}}" {{#if set}}data-set-target="{{id}}"{{/if}}{{/if}}>
+      <strong>{{name}}</strong>{{#if badge}} <span class="mm3cs-tag">{{badge}}</span>{{/if}}
+      {{#if isPrimary}}<span class="mm3cs-tag">Primary Effect</span>{{/if}}
+      {{#if option}}<span class="mm3cs-tag">{{option.badge}}</span><span class="mm3cs-power-summary">{{option.cost}} PP</span>
+        {{#if option.dynamic}}<span class="mm3cs-power-summary">{{option.allocated}} PP allocated</span>
+        {{else if option.active}}<span class="mm3cs-tag">Selected</span>{{/if}}
+      {{else if set}}<span class="mm3cs-power-summary">{{subtotal}} PP</span>{{/if}}
+      {{#if array}}<span class="mm3cs-power-summary">Pool {{budget}} PP{{#if dynamic}} · {{remaining}} PP available{{/if}}</span>{{/if}}
+      {{#if mixed}}<span class="mm3cs-tag">Partially active</span>{{/if}}
+      <span class="mm3cs-power-summary">{{summary}}</span><span class="mm3cs-descriptors">{{descriptors}}</span>
+    </summary>
+    <div class="mm3cs-power-details">
+      {{#if warning}}<p class="mm3cs-item-warning">{{warning}}</p>{{/if}}
+      {{#if text}}<p>{{text}}</p>{{/if}}
+      {{#if option}}{{#unless option.valid}}<p class="mm3cs-item-warning">This option needs switchable effects within the array pool.</p>{{/unless}}{{/if}}
+      {{#if deviceFlaw}}<p>{{deviceFlaw.before}} PP subtotal · {{deviceFlaw.name}} −{{deviceFlaw.discount}} PP · {{subtotal}} PP total</p>{{/if}}
+      {{#if overAllocated}}<p class="mm3cs-item-warning">The active allocations exceed the PP pool. Reduce an allocation to resume use.</p>{{/if}}
+      {{#if needsAction}}<p>Assign a Linked Action to roll these effects together.</p>{{/if}}
+      <div class="mm3cs-toolbar">
+        {{#if set}}
+        {{#if @root.unlocked}}
+          <button type="button" data-command="edit-power-set" data-key="{{id}}">Edit Grouping</button>
+          {{#if canConfigureAction}}<button type="button" data-command="configure-set-action" data-key="{{id}}">Configure Linked Action</button>{{/if}}
+          <button type="button" data-command="remove-power-set" data-key="{{id}}">Ungroup</button>
+        {{/if}}
+        {{else}}
+        <button type="button" data-command="item" data-item="{{id}}">Open Power Sheet</button>
+        {{#if @root.unlocked}}<button type="button" data-command="delete-item" data-key="{{id}}" aria-label="Delete {{name}}">Delete</button>{{/if}}
+        {{/if}}
+      </div>
+      {{#each children}}{{> mm3cs-power}}{{/each}}
+    </div>
+  </details>
+</div>

@@ -1,0 +1,39 @@
+<details class="mm3cs-panel mm3cs-item-section" data-section="effects" {{#if openEffects}}open{{/if}}>
+  <summary>Mechanical Modifiers <span>{{effectCount}} modifiers</span></summary>
+  {{#if power}}{{#if unlocked}}<div class="mm3cs-toolbar">
+    <label>Effect Variant <select data-item-field="selected-variant">
+      {{#each powerData.variants}}<option value="{{key}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}
+    </select></label>
+    <button type="button" data-item-command="add-variant">Add Variant</button>
+    {{#if powerData.unregisteredBase}}<button type="button" data-item-command="register-base-variant">Register Base Variant</button>{{/if}}
+  </div>{{/if}}{{/if}}
+  {{#unless effectCount}}<p>No automatic modifiers.</p>{{/unless}}
+  {{#each effects}}
+    {{#if @root.power}}<div class="mm3cs-line"><strong>{{name}}</strong>{{#if disabled}}<span>Inactive</span>{{/if}}</div>{{/if}}
+    {{#each changes}}
+      {{#if @root.unlocked}}
+        {{#if supported}}
+          <div class="mm3cs-item-fields">
+            <label>Trait <select data-item-field="effect-trait" data-effect-id="{{../id}}" data-index="{{index}}">
+              <option value="">Choose a trait</option>
+              {{#each traits}}<option value="{{key}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}
+            </select></label>
+            <label>Mode <select data-item-field="effect-mode" data-effect-id="{{../id}}" data-index="{{index}}">
+              {{#each modes}}<option value="{{key}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}
+            </select></label>
+            <label>Value <input type="number" step="any" data-item-field="effect-value" data-effect-id="{{../id}}" data-index="{{index}}" value="{{value}}"></label>
+            <button type="button" data-item-command="remove-effect-row" data-effect-id="{{../id}}" data-index="{{index}}">Remove</button>
+          </div>
+        {{else}}<div class="mm3cs-line"><span>{{label}}</span><span>{{value}}</span></div>{{/if}}
+      {{else}}<div class="mm3cs-line"><span>{{label}}</span><span>{{mode}} · {{value}}</span></div>{{/if}}
+    {{/each}}
+    {{#if @root.unlocked}}<div class="mm3cs-toolbar">
+      {{#if @root.power}}
+        {{#if namedVariant}}<label>Effect Name <input type="text" data-item-field="variant-name" data-effect-id="{{id}}" value="{{name}}"></label>{{/if}}
+        <button type="button" data-item-command="add-effect-row" data-effect-id="{{id}}">Add Modifier</button>
+      {{/if}}
+      <button type="button" data-item-command="open-effect" data-effect-id="{{id}}">Open Active Effect</button>
+    </div>{{/if}}
+  {{/each}}
+  {{#if unlocked}}<div class="mm3cs-toolbar"><button type="button" data-item-command="add-effect-row">Add Base Modifier</button></div>{{/if}}
+</details>

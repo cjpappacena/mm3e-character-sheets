@@ -1,0 +1,290 @@
+<form class="mm3cs-form mm3cs-item{{#if modifier}} mm3cs-modifier-item{{/if}}" data-palette="{{palette}}" data-theme="{{theme}}" autocomplete="off">
+  <header class="mm3cs-banner{{#if power}} mm3cs-power-banner{{/if}}{{#if advantage}}{{#if unlocked}} mm3cs-advantage-edit{{/if}}{{/if}}">
+    <img class="mm3cs-item-icon" src="{{img}}" alt="" {{#if unlocked}}data-edit="img" title="Change item image"{{/if}}>
+    <div class="mm3cs-banner-name">
+      {{#if unlocked}}<label class="mm3cs-actor-name">Name<input type="text" data-item-field="name" value="{{name}}" required></label>
+      {{else}}<h1>{{name}}</h1>{{/if}}
+      <span>{{#if powerData.linkedPower}}Linked Power{{else}}{{label}}{{/if}}</span>
+      {{#if power}}<div class="mm3cs-power-descriptors" role="group" aria-label="Descriptors">
+        {{#each powerData.descriptors}}
+          {{#if @root.unlocked}}<div class="mm3cs-descriptor-edit">
+            <input type="text" aria-label="Descriptor" data-item-field="descriptor" data-index="{{index}}" value="{{value}}">
+            <button type="button" data-item-command="remove-descriptor" data-index="{{index}}" aria-label="Remove descriptor">×</button>
+          </div>{{else}}<span class="mm3cs-tag">{{value}}</span>{{/if}}
+        {{/each}}
+        {{#if unlocked}}<button type="button" data-item-command="add-descriptor">Add Descriptor</button>{{/if}}
+      </div>{{/if}}
+    </div>
+    {{#if advantage}}
+      <div class="mm3cs-advantage-rank">
+        {{#if unlocked}}<label class="mm3cs-item-rank">Rank <input type="number" min="0" step="1" data-item-field="advantage-rank" value="{{rank}}"></label>
+        {{else}}<strong>Rank {{rank}}</strong>{{/if}}
+        {{#if grantsEquipment}}<strong>{{epGranted}} EP</strong>{{/if}}
+      </div>
+      {{#if unlocked}}<div class="mm3cs-equipment-toggle">
+        <button type="button" data-item-command="equipment-grant" aria-pressed="{{#if grantsEquipment}}true{{else}}false{{/if}}" aria-label="Grants Equipment Points">
+          <i class="fa-solid {{#if grantsEquipment}}fa-toggle-on{{else}}fa-toggle-off{{/if}}" aria-hidden="true"></i>
+        </button>
+        <span>Grants Equipment Points</span>
+      </div>{{/if}}
+    {{/if}}
+    {{#if unlocked}}{{#if power}}{{#unless powerData.poolOnly}}
+      <button type="button" data-item-command="show-misc" aria-pressed="{{showMisc}}">Show Misc</button>
+    {{/unless}}{{/if}}
+    {{/if}}
+    {{#if editable}}{{#unless appliedModifier}}<button type="button" data-item-command="lock" title="{{#if unlocked}}Save and lock editing{{else}}Unlock editing{{/if}}">
+      <i class="fa-solid {{#if unlocked}}fa-lock-open{{else}}fa-lock{{/if}}" aria-hidden="true"></i>
+      {{#if unlocked}}Save &amp; Lock{{else}}Unlock{{/if}}
+    </button>{{/unless}}{{/if}}
+  </header>
+
+  {{#if unlocked}}
+    <div class="mm3cs-toolbar">
+      <label>Sheet Color <select data-item-field="palette">
+        {{#each paletteChoices}}<option value="{{key}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}
+      </select></label>
+      <label>Theme <select data-item-field="theme">
+        {{#each themeChoices}}<option value="{{key}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}
+      </select></label>
+    </div>
+  {{/if}}
+
+  {{#if equipment}}
+    <section class="mm3cs-panel mm3cs-item-strip">
+      {{#if unlocked}}<label>Cost <input type="number" min="0" step="any" data-item-field="equipment-cost" value="{{epCost}}"> EP</label>
+      {{else}}<span>Cost</span><strong>{{epCost}} EP</strong>{{/if}}
+    </section>
+    {{#if unlocked}}
+      <section class="mm3cs-panel mm3cs-equipment-profiles">
+        <h2>Power Profiles</h2>
+        <p>Drop a Damage or Affliction power here to copy its effect for Action generation.</p>
+        {{#each equipmentProfiles}}<div class="mm3cs-line">
+          <span>{{name}} · {{effect}} {{rank}}</span>
+          <button type="button" data-item-command="remove-profile" data-uuid="{{uuid}}" aria-label="Remove {{name}} profile">Remove</button>
+        </div>{{/each}}
+      </section>
+    {{else if equipmentProfiles.length}}
+      <section class="mm3cs-panel"><h2>Power Profiles</h2>
+        {{#each equipmentProfiles}}<div class="mm3cs-line"><span>{{name}} · {{effect}} {{rank}}</span></div>{{/each}}
+      </section>
+    {{/if}}
+  {{/if}}
+
+  {{#if modifier}}
+    <section class="mm3cs-panel">
+      {{#if appliedModifier}}
+        <h2>Applied Modifier <span>{{appliedModifier.power}}</span></h2>
+        <p>To edit this modifier, unlock its Power sheet and expand the modifier under Extras &amp; Flaws.</p>
+        <div class="mm3cs-toolbar">
+          {{#if appliedModifier.source}}<button type="button" data-item-command="open-modifier-source">Open Source Modifier</button>{{/if}}
+          {{#if appliedModifier.removable}}<button type="button" data-item-command="remove-applied-modifier">Remove from Power</button>{{/if}}
+        </div>
+      {{/if}}
+      <div class="mm3cs-item-fields">
+        <label>Type
+          {{#if unlocked}}<select data-item-field="type">{{#each modifierTypes}}<option value="{{key}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select>
+          {{else}}<strong>{{modifierType}}</strong>{{/if}}
+        </label>
+        <label>{{#if ranked}}PP per Modifier Rank{{else}}Cost (PP){{/if}}
+          {{#if unlocked}}<input type="number" step="1" {{#if flaw}}max="0"{{else}}min="0"{{/if}} value="{{costInput}}" data-item-field="cost">
+          {{else}}<strong>{{cost}} PP</strong>{{/if}}
+        </label>
+        <label>Cost Basis
+          {{#if unlocked}}<select data-item-field="basis">{{#each basisChoices}}<option value="{{key}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select>
+          {{else}}<strong>{{#if appliedBasis}}{{appliedBasis}}{{else}}{{basis}}{{/if}}</strong>{{/if}}
+        </label>
+      </div>
+      {{#if unlocked}}<div class="mm3cs-ranked-setting"><label><input type="checkbox" data-item-field="ranked" {{#if ranked}}checked{{/if}}> Ranked modifier</label>
+        {{#if ranked}}<p>Applies at modifier rank 1. Change the rank on the Power sheet.</p>{{/if}}
+      </div>
+      {{else if ranked}}<p>Default modifier rank 1</p>{{/if}}
+      {{#if manualDiscount}}<p>Enter the calculated discount on the Power sheet.</p>{{/if}}
+    </section>
+  {{/if}}
+
+  {{#with powerData}}
+    <div class="mm3cs-power-top">
+    <section class="mm3cs-panel mm3cs-base-effect">
+      <h2>Power Setup</h2>
+      <div class="mm3cs-effect-setup">
+        <div class="mm3cs-effect-choice">
+          <strong>Base Effect</strong>
+          {{#if @root.unlocked}}
+            <details class="mm3cs-base-effect-picker">
+              <summary>{{#if selectedPreset}}{{selectedPreset}}{{else}}Choose Base Effect{{/if}}</summary>
+              <input type="search" data-base-effect-search aria-label="Search base effects" placeholder="Search the core effects">
+              <select size="6" data-base-effect aria-label="Base effect">
+                {{#each catalog}}<option value="{{name}}" {{#if selected}}selected{{/if}}>{{name}}</option>{{/each}}
+              </select>
+              <span data-no-base-effects hidden>No matching effects.</span>
+              <button type="button" data-item-command="apply-preset">Apply Selection</button>
+            </details>
+          {{else}}<span>{{#if baseEffect}}{{baseEffect}}{{else if effectLabel}}{{effectLabel}}{{else if structure}}{{structure}}{{else}}No base effect selected.{{/if}}</span>
+          {{/if}}
+        </div>
+        {{#if showSetupRank}}<div class="mm3cs-setup-rank">
+          <strong>Rank</strong>
+          {{#if @root.unlocked}}<input type="number" min="0" step="1" data-item-field="power-rank" value="{{rank}}" aria-label="Power Setup Rank">
+          {{else}}<span>{{rank}}</span>{{/if}}
+        </div>{{/if}}
+      </div>
+      {{#if @root.unlocked}}
+        <div class="mm3cs-item-fields"><label>Effect Summary <input type="text" data-item-field="effect-label" value="{{effectLabel}}"></label></div>
+        {{#if linkedPower}}<div class="mm3cs-toolbar"><label><input type="checkbox" data-item-field="linked-power" checked> Linked Power</label></div>{{/if}}
+      {{/if}}
+      <div class="mm3cs-item-fields mm3cs-power-attributes">
+        {{#each attributes}}
+          <label>{{label}}{{#if @root.unlocked}}<select data-item-field="{{key}}">
+            {{#each options}}<option value="{{key}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}
+          </select>{{else}}<strong>{{value}}</strong>{{/if}}</label>
+        {{/each}}
+      </div>
+    </section>
+    <section class="mm3cs-panel mm3cs-rich-text">
+      <h2>Description</h2>
+      {{#if @root.unlocked}}{{editor @root.description target="system.notes" engine="prosemirror" button=true editable=true}}
+      {{else}}<div class="mm3cs-rich">{{#if @root.descriptionHTML}}{{{@root.descriptionHTML}}}{{else}}<p>No description entered.</p>{{/if}}</div>{{/if}}
+    </section>
+    </div>
+    <details class="mm3cs-panel mm3cs-item-section mm3cs-applied" data-section="applied" {{#if @root.openApplied}}open{{/if}}>
+      <summary>Extras &amp; Flaws</summary>
+      {{#if @root.unlocked}}<p>Drop a Modifier here to copy it onto this power.</p>{{/if}}
+      <div class="mm3cs-modifier-columns">
+      {{#each groups}}
+        <section><h3>{{label}}s</h3>
+        {{#each rows}}<details class="mm3cs-applied-row" data-section="{{section}}" {{#if open}}open{{/if}}>
+          <summary {{#if @root.unlocked}}class="mm3cs-removable-modifier"{{/if}} data-applied-modifier data-group="{{key}}" data-index="{{index}}" title="Double-click to open the Modifier sheet">
+            <strong>{{displayName}}</strong><span>{{#if partial}}Ranks {{first}}–{{last}} · {{else if ranked}}Rank {{rank}} · {{/if}}{{cost}} PP · {{basis}}</span>
+            {{#if @root.unlocked}}<button type="button" data-item-command="remove-modifier" data-group="{{key}}" data-index="{{index}}" aria-label="Remove {{displayName}}" title="Remove {{displayName}}">×</button>{{/if}}
+          </summary>
+          {{#if partialWarning}}<p class="mm3cs-item-warning">This power currently has {{covered}} of the selected ranks.</p>{{/if}}
+          {{#if @root.unlocked}}
+            <div class="mm3cs-item-fields">
+              <label class="mm3cs-modifier-name">Name <input type="text" data-item-field="modifier-name" data-group="{{key}}" data-index="{{index}}" value="{{name}}"></label>
+              <label {{#if ranked}}title="Cost per modifier rank"{{/if}}>{{#if scoped}}PP per Rank{{else}}Cost (PP){{/if}}
+                <input type="number" step="1" {{#if flaw}}max="0"{{else}}min="0"{{/if}} data-item-field="modifier-cost" data-group="{{key}}" data-index="{{index}}" value="{{unit}}">
+              </label>
+              <label>Cost Basis <select data-item-field="modifier-basis" data-group="{{key}}" data-index="{{index}}">
+                {{#each basisChoices}}<option value="{{key}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}
+              </select></label>
+              {{#if partial}}<label>First Power Rank
+                <input type="number" min="1" step="1" data-item-field="modifier-first" data-group="{{key}}" data-index="{{index}}" value="{{first}}">
+              </label>{{/if}}
+              {{#if ranked}}<label>{{#if partial}}Ranks Covered{{else if scoped}}Independent Ranks{{else}}Modifier Rank{{/if}}
+                <input type="number" min="1" step="1" data-item-field="modifier-rank" data-group="{{key}}" data-index="{{index}}" value="{{rank}}">
+              </label>{{/if}}
+            </div>
+            {{#unless scoped}}<div class="mm3cs-toolbar">
+              <label><input type="checkbox" data-item-field="modifier-ranked" data-group="{{key}}" data-index="{{index}}" {{#if ranked}}checked{{/if}}> Ranked</label>
+              {{#if ranked}}<span>{{cost}} PP · {{basis}}</span>{{/if}}
+            </div>{{/unless}}
+          {{/if}}
+          {{#if descriptionHTML}}<div class="mm3cs-rich">{{{descriptionHTML}}}</div>{{/if}}
+          <div class="mm3cs-toolbar">
+            <button type="button" data-item-command="open-applied-modifier" data-group="{{key}}" data-index="{{index}}">Open Modifier Sheet</button>
+          </div>
+        </details>{{/each}}
+        {{#if @root.unlocked}}<div class="mm3cs-toolbar"><button type="button" data-item-command="add-modifier" data-group="{{key}}">Add {{label}}</button></div>{{/if}}
+        </section>
+      {{/each}}
+      </div>
+    </details>
+    <details class="mm3cs-panel mm3cs-item-section mm3cs-power-cost" data-section="cost" {{#if @root.openCost}}open{{/if}}>
+      <summary>Cost <span>{{total}} PP Total{{#unless setArray}} · {{paid}} PP Paid{{/unless}}</span></summary>
+      {{#if isArrayBase}}
+        <div class="mm3cs-line"><span>Array Pool{{#if @root.unlocked}}{{#unless limit}}{{#if budget}} <small>· {{budget}} PP calculated</small>{{/if}}{{/unless}}{{/if}}</span>
+          {{#if @root.unlocked}}<div class="mm3cs-array-pool-controls">
+            <input type="number" min="1" step="1" inputmode="numeric" data-item-field="array-limit" value="{{limit}}" placeholder="Auto" aria-label="Array Pool in power points">
+            <button type="button" data-item-command="apply-array-limit" aria-label="Apply Array Pool">Apply</button>
+          </div>
+          {{else}}<b>{{#if budget}}{{budget}} PP{{else}}—{{/if}}</b>{{/if}}
+        </div>
+        {{#if dynamicAdjustment}}<div class="mm3cs-line"><span>Dynamic Adjustment</span><b>{{dynamicAdjustment}} PP</b></div>{{/if}}
+      {{else}}
+        <div class="mm3cs-line"><span>Rank</span>
+          {{#if @root.unlocked}}<input type="number" min="0" step="1" data-item-field="power-rank" value="{{rank}}" aria-label="Rank">
+          {{else}}<b>{{rank}}</b>{{/if}}
+        </div>
+        <div class="mm3cs-line"><span>Base PP per Rank</span>
+          {{#if @root.unlocked}}<input type="number" step="1" data-item-field="power-cost" value="{{baseCost}}" aria-label="Base PP per Rank">
+          {{else}}<b>{{baseCost}}</b>{{/if}}
+        </div>
+        <div class="mm3cs-line"><span>Per-Rank Adjustment</span><b>{{perRankAdjustment}}</b></div>
+        <div class="mm3cs-line"><span>{{#if hasPartial}}PP per Rank Before Partial Modifiers{{else}}Effective PP per Rank{{/if}}</span><b>{{effectiveRate}}</b></div>
+        <div class="mm3cs-line"><span>Flat Adjustment</span><b>{{flatAdjustment}} PP</b></div>
+        {{#if variableCost}}<p>This effect’s base cost depends on the options chosen.</p>{{/if}}
+      {{/if}}
+      {{#if hasPartial}}<div class="mm3cs-line"><span>Partial-Rank Adjustment</span><b>{{partialAdjustment}} PP</b></div>{{/if}}
+      {{#if independent}}<div class="mm3cs-line"><span>Independent Rank Adjustment</span><b>{{independentAdjustment}} PP</b></div>{{/if}}
+      {{#unless poolOnly}}
+        {{#if @root.showMisc}}
+          <div class="mm3cs-line"><span>Misc. PP</span><input type="number" step="1" data-item-field="misc-pp" value="{{savedMisc}}" aria-label="Misc. power points"></div>
+          <div class="mm3cs-line"><textarea class="mm3cs-misc-note" data-item-field="misc-pp-note" rows="2" placeholder="Misc. PP note (optional)" aria-label="Misc. power points explanation">{{miscNote}}</textarea></div>
+        {{else}}
+          {{#if miscAdjustment}}<div class="mm3cs-line"><span>Misc. PP</span><b>{{miscAdjustment}} PP</b></div>{{/if}}
+          {{#if miscNote}}{{#unless @root.unlocked}}<p>{{miscNote}}</p>{{/unless}}{{/if}}
+        {{/if}}
+        {{#if pendingMisc}}
+          <p class="mm3cs-item-warning">The saved Misc. PP adjustment is excluded from this sheet’s totals.
+            {{#if @root.unlocked}}<button type="button" data-item-command="include-misc-pp">Include saved adjustment</button>{{/if}}
+          </p>
+        {{/if}}
+      {{/unless}}
+      <div class="mm3cs-line"><strong>Total</strong><b>{{total}} PP</b></div>
+      <div class="mm3cs-line"><strong>Paid</strong><b>{{#if setArray}}Included in {{setArray}}{{else}}{{paid}} PP{{/if}}</b></div>
+    </details>
+    {{#unless grouped}}
+    <details class="mm3cs-panel mm3cs-item-section" data-section="array" {{#if @root.openArray}}open{{/if}}>
+      <summary>Array <span>{{typeLabel}}{{#if isMember}} · {{roleLabel}}{{/if}}</span></summary>
+      <div class="mm3cs-item-fields">
+        {{#if @root.unlocked}}
+          {{#unless isMember}}<label>Array Type <select data-item-field="array-type">
+            {{#each types}}<option value="{{key}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}
+          </select></label>{{/unless}}
+          <label>Role <select data-item-field="array-role">
+            {{#each roles}}<option value="{{key}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}
+          </select></label>
+        {{/if}}
+        {{#if isMember}}
+          {{#if @root.unlocked}}<label>Array Base <select data-item-field="array-base">
+            <option value="">None</option>
+            {{#each parentOptions}}<option value="{{key}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}
+          </select></label>
+          {{else}}<label>Array Base <strong>{{#if baseName}}{{baseName}}{{else}}—{{/if}}</strong></label>{{/if}}
+        {{/if}}
+        {{#if baseName}}<label>PP Limit <strong>{{#if budget}}{{budget}} PP{{else}}—{{/if}}</strong></label>{{/if}}
+        {{#if isPrimary}}<span>Primary Effect · Included in Array Pool</span>{{/if}}
+        {{#if poolOnly}}{{#if primary}}
+          <label>Primary Effect
+            {{#if @root.unlocked}}<select data-item-field="array-primary">
+              <option value="" {{#if automaticPrimary}}selected{{/if}}>Automatic (highest cost)</option>
+              {{#each primaryOptions}}<option value="{{id}}" {{#if selected}}selected{{/if}}>{{name}}</option>{{/each}}
+            </select>{{/if}}
+            <strong>{{primary.name}}</strong>
+          </label>
+        {{/if}}{{/if}}
+      </div>
+      {{#if missingBase}}<p class="mm3cs-item-warning">Choose an owned array base to apply the alternate effect discount.</p>{{/if}}
+      {{#if incompatible}}<p class="mm3cs-item-warning">Choose a Dynamic array for this Dynamic Effect.</p>{{/if}}
+      {{#if overBudget}}<p class="mm3cs-item-warning">The effect costs {{cost}} PP and exceeds the array’s {{budget}} PP limit.</p>{{/if}}
+    </details>
+    {{/unless}}
+  {{/with}}
+
+  {{#unless power}}<section class="mm3cs-panel mm3cs-rich-text">
+    <h2>Description</h2>
+    {{#if unlocked}}
+      {{editor description target="system.description" engine="prosemirror" button=true editable=true}}
+    {{else}}<div class="mm3cs-rich">{{#if descriptionHTML}}{{{descriptionHTML}}}{{else}}<p>No description entered.</p>{{/if}}</div>{{/if}}
+  </section>{{/unless}}
+  {{#if power}}
+    <section class="mm3cs-panel mm3cs-rich-text">
+      <h2>Effect Details</h2>
+      {{#if unlocked}}{{editor details target="system.effets" engine="prosemirror" button=true editable=true}}
+      {{else}}<div class="mm3cs-rich">{{{detailsHTML}}}</div>{{/if}}
+    </section>
+  {{/if}}
+
+  {{#if advantage}}{{> mm3cs-item-effects}}{{/if}}
+  {{#if power}}{{> mm3cs-item-effects}}{{/if}}
+</form>
