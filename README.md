@@ -1,46 +1,52 @@
 # MM3e Character Sheets
 
-An unofficial add-on for Foundry Virtual Tabletop that provides character and item sheets for the [MM3e game system maintained by Zakarik](https://github.com/Zakarik/foundry-mm3). The game system is required. MM3e Extensions is optional.
+An unofficial add-on for Foundry Virtual Tabletop that provides character and item sheets for the [MM3e game system maintained by Zakarik](https://github.com/Zakarik/foundry-mm3).
 
 ## Installation
 
-Version **1.0.0** targets Foundry VTT **13.351** and MM3e system **1.40.8**. Back up your world before installing or updating modules.
+Version **1.0.0** has been developed for Foundry VTT **13.351** and MM3e system **1.40.8**. Back up your world before installing or updating modules.
 
-1. Download the `mm3e-character-sheets-1.0.0.zip` release asset and extract it into your Foundry user-data `Data/modules` directory. The manifest must be at `Data/modules/mm3e-character-sheets/module.json`.
+1. Download `mm3e-character-sheets-1.0.0.zip` and extract it into your Foundry user-data `Data/modules` directory. The manifest must be at `Data/modules/mm3e-character-sheets/module.json`.
 2. Restart or reload the world and enable **MM3e Character Sheets** in Manage Modules.
-3. Open an Actor or Item and use the sheet configuration control in its title bar to select the corresponding MM3e sheet. You can also set a default sheet for that document type. The original system sheets remain available.
+3. Open an Actor or Item and use the sheet configuration control in its title bar to select the corresponding MM3e sheet. You can also set it to be the default sheet for that document type. (The original system sheets remain available.)
 
-There are sheets for Characters, Vehicles, Headquarters, Advantages, Equipment, Modifiers and Powers. Owned Item sheets inherit the Actor's color and theme; override them on the unlocked Item sheet if desired.
+There are Actor Sheets for Characters, Vehicles, and Headquarters, and Item sheets for Advantages, Equipment, Powers, and Modifiers. Owned Item Sheets inherit the Actor's color and theme; override them on the unlocked Item sheet if desired.
 
-## Everyday use
+## Design 
 
-- The Character sheet's Main tab shows abilities, Actions, defenses, skills, movement and combat maneuvers. Actions and checks can be rolled directly. The Power tab opens or uses owned powers; Info shows power points, warnings and character details.
-- Unlock to edit. Most ordinary fields save as they change. **Save & Lock** also saves an active rich-text editor and locks editing. Rich-text editors have their own disk save control. Action and grouping dialogs have explicit save/cancel controls.
-- Red Actions, skills and defenses indicate a power-level limit may be exceeded; they remain usable. A red defense belongs to an over-limit pair. Info lists the relevant warnings.
-- Character Actions calculate attack bonuses from Fighting or Dexterity, the applicable Attack advantage, an assigned combat specialty, a linked power's Accurate/Inaccurate modifiers, and any Action modifier. Choose range explicitly if necessary. Unarmed is available automatically; imported or manually added Throw and Grab Actions are preserved.
-- Unlock the sheet to add or edit Actions. The standalone editor supports Damage, Affliction, Linked Damage + Affliction and Other using the system's resistance choices. Linked Actions store their two ranks in the Action; review those ranks after editing the underlying powers. Existing Action Notes are retained. Notes on newly imported or generated Actions start blank.
-- Unlock a Power sheet and expand an Extra or Flaw to edit that applied modifier. Its separate Modifier window displays details and points back to the Power for editing. Standalone Modifier Items have their own editable sheet.
+I wanted to design a character sheet that looked more like how characters are presented in written Mutants and Masterminds materials. I also wanted the sheet to be more information-dense, so that a relatively compact window would still let a user see all of the relevant information on the page. All sheets have a Lock button on the upper right - unlock to edit, and lock to save.
 
-## Powers and imports
+The Character Sheet has four pages:
 
-**Power Grouping** organizes powers as a Power Set, Linked Power, Array or Dynamic Array. Edit Grouping to adjust membership and type; Dynamic Arrays have an allocation control for active ranks. Review costs and active effects after importing or reorganizing a complex build.
+- The *Main Page* shows Abilities, Defenses, Actions, Movement, Skills, and Combat Maneuvers. Most of these provide "click to roll" functionality. Actions can be configured directly or can be generated from Powers via the "Generate Action" button.
+- The *Advantages and Equipment Page* shows, well, advantages and equipment. If the Equipment is a Vehicle or HQ then it contains links to the relevant Actor sheet as well as the Equipment sheet.
+- The *Powers Page* lets you create and organize powers. It also uses something called a "Power Grouping" which can be configured to be an Array, a Dynamic Array, a Linked Power, or just a set of powers that go together. (Like if you have an "alien physiology" power which has enhanced abilities, traits, sense, etc.) Since removable items often have multiple powers, it is possible to apply the Removable or Easily Removable flaw to the entire Power Group instead of needing to add it to each individual power. This also helps make sure that rounding works as intended.
+- The *Info Page* has artwork, biographical details, Complications, shows PP breakdown, and alerts on any combinations that break PL limits. This is also where you can select the color theme for the sheet, configure the character as a Hero, Villain, or Minion, and import a character from Hero Lab.
 
-A GM can choose **Import to New Actor** or **Import to Current Actor** on a Character's Info tab and select a Hero Lab XML export or portfolio. Review the preview, warnings, additions and replacements before confirming. Import to Current Actor targets a world Actor: open it from the Actors directory, rather than an unlinked scene token. Imports create Actors with GM-only access until ownership is configured. Inspect imported powers, Actions, active effects and power-point totals before play; unsupported or ambiguous mappings are flagged for review.
+Vehicle and Headquarters Sheets are pretty self-explanatory. Note that for Vehicles, any movement has to be bought as a Power. 
+
+For Item Sheets, Advantages has a toggle button for "grants Equipment points" (when unlocked) for compatibility with the base sheet. Equipment just provides a box to describe the game effects, you need to configure any Action associated with Equipment manually. Power Sheets let you select the base power (e.g. Affliction, Damage) and auto-populates the type, range, action, and duration for the power. You can add Modifiers directly or drag Modifier Sheets to the Power Sheet while unlocked.
+
+Modifier Sheets let you set the cost of the modifier and also if the modifier itself is ranked - for example, the Area Extra can be ranked to increase the size of the area effect.
+
+## Hero Lab Imports
+
+The Character Sheet supports a Hero Lab importer that functions separately from the importer that comes with the base game system. It does a better job parsing the XML for a character and is aware of things like Power Groupings when organizing imported powers. Complicated builds and/or nested Power Groupings may not work correctly, so always review imported characters before use. The included importer is also able to read in a Hero Lab .por file directly, so you don't need to export a character to XML in order to load it into the game. You can load the character into the existing sheet or load it into a different sheet. The importer tells you a lot about the imported build and lets you know if there are obvious PP discrepancies or things that need a closer look.
 
 ## System behavior and known limitations
 
-Character Sheets uses the base MM3e system's roll workflow. In system 1.40.8, a targeted automatic **Linked Damage + Affliction** Action without an attack roll can use incorrect resistance DCs. Check the DCs and resolve manually when needed. For Area Damage, the initial card offers both Dodge and Toughness; roll Dodge first and use the resistance control on its result. Optional MM3e Extensions supplies corrections and additional resistance workflows.
+Character Sheets uses the base MM3e system's roll workflow. In system 1.40.8, a targeted automatic **Linked Damage + Affliction** Action without an attack roll can use incorrect resistance DCs. Check the DCs and resolve manually when needed. For Area Damage, the initial card offers both Dodge and Toughness; roll Dodge first and use the resistance control on its result. 
 
 Existing Actions may retain HTML tags in their saved Notes from older imports; edit those Notes to remove them. The sheet does not automatically overwrite a player's existing notes. A combat specialty set to zero loses its Action link and must be reassigned after restoring its ranks.
 
-## Feedback and testing
-
-For a quick standalone check, enable MM3e Character Sheets with Extensions disabled in a test world. Select the sheet on a test character, edit a skill, click **Save & Lock**, and reopen the sheet to check that the edit persisted. Roll an Action from the Main tab and compare its displayed attack bonus with the modifier in chat.
+## Feedback 
 
 Report bugs in the repository’s **Issues** tab. Include the Foundry, system, and module versions, other enabled modules, and the steps someone can follow to reproduce the problem. Describe what you expected and what happened. If your report includes a screenshot or error message, remove private world or player details first.
 
 ## Credits and license
 
-Green Ronin Publishing publishes *Mutants & Masterminds*. Zakarik maintains the Foundry game system that this add-on requires. MM3e Character Sheets is an independent fan project, developed separately from Zakarik, the MM3e system team, Green Ronin Publishing, and Foundry Gaming.
+Green Ronin Publishing publishes *Mutants & Masterminds*. Zakarik maintains the [Foundry game system](https://github.com/Zakarik/foundry-mm3) that this add-on requires. **MM3e Character Sheets** is an independent fan project, developed separately from Zakarik, the MM3e system team, Green Ronin Publishing, and Foundry Gaming.
+
+I designed the sheet’s features and used OpenAI Codex to generate much of the module code and help with debugging, documentation, and automated testing. I also tested the sheet in Foundry as both GM and player. I maintain the module and welcome bug reports through GitHub Issues.
 
 The [MIT License](LICENSE) covers the module contributors’ original code and documentation. Third-party content and trademarks remain subject to their respective owners’ rights.
