@@ -3,7 +3,7 @@
   "title": "MM3e Character Sheets",
   "description": "Opt-in character, vehicle, headquarters, advantage, equipment, modifier and power sheets for the fan-built Mutants & Masterminds 3e system.",
   "version": "1.0.0",
-  "compatibility": {"minimum": "13.351", "verified": "13.351", "maximum": "13.999"},
+  "compatibility": {"minimum": "13.351", "verified": "13.351", "maximum": "13.351"},
   "esmodules": ["sheet.mjs", "asset-sheets.mjs", "item-sheets.mjs"],
   "styles": ["sheet.css"],
   "relationships": {"systems": [{"id": "mutants-and-masterminds-3e", "type": "system", "compatibility": {"minimum": "1.40.8", "maximum": "1.40.8"}}]}
