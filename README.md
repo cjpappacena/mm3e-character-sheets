@@ -33,17 +33,21 @@ Modifier Sheets let you set the cost of the modifier and also if the modifier it
 
 The Character Sheet supports a Hero Lab importer that functions separately from the importer that comes with the base game system. It does a better job parsing the XML for a character and is aware of things like Power Groupings when organizing imported powers. Complicated builds and/or nested Power Groupings may not work correctly, so always review imported characters before use. The included importer is also able to read in a Hero Lab .por file directly, so you don't need to export a character to XML in order to load it into the game. You can load the character into the existing sheet or load it into a different sheet. The importer tells you a lot about the imported build and lets you know if there are obvious PP discrepancies or things that need a closer look.
 
-## System behavior and known limitations
+## Known Issues
 
 Character Sheets uses the base MM3e system's roll workflow. In system 1.40.8, a targeted automatic **Linked Damage + Affliction** Action without an attack roll can use incorrect resistance DCs. Check the DCs and resolve manually when needed. For Area Damage, the initial card offers both Dodge and Toughness; roll Dodge first and use the resistance control on its result. 
 
 Existing Actions may retain HTML tags in their saved Notes from older imports; edit those Notes to remove them. The sheet does not automatically overwrite a player's existing notes. A combat specialty set to zero loses its Action link and must be reassigned after restoring its ranks.
 
+## Missing Features - To Be Added
+
+When a movement power is added to a Character sheet, it currently does not auto-generate it as one of the Movement options on the Main Page. That will be added in the next update.
+
 ## Feedback 
 
 Report bugs in the repository’s **Issues** tab. Include the Foundry, system, and module versions, other enabled modules, and the steps someone can follow to reproduce the problem. Describe what you expected and what happened. If your report includes a screenshot or error message, remove private world or player details first.
 
-## Credits and license
+## Credits and License
 
 Green Ronin Publishing publishes *Mutants & Masterminds*. Zakarik maintains the [Foundry game system](https://github.com/Zakarik/foundry-mm3) that this add-on requires. **MM3e Character Sheets** is an independent fan project, developed separately from Zakarik, the MM3e system team, Green Ronin Publishing, and Foundry Gaming.
 
