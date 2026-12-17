@@ -1,56 +1,81 @@
-# MM3e Character Sheets
+# MM3e Extensions
 
-An unofficial add-on for Foundry Virtual Tabletop that provides character and item sheets for the [MM3e game system maintained by Zakarik](https://github.com/Zakarik/foundry-mm3).
+MM3e Extensions provides additional gameplay features for the [MM3e Game System maintained by Zakarik](https://github.com/Zakarik/foundry-mm3). The features fall into three main categories:
+### Additional Rules Implementation and Automation
+  - Prompting for Hero Point use in combat
+  - Critical Hit resolution
+  - Minion rules
+  - Automated Healing and Weaken effects
+  - Opposed checks, ongoing effects, and range penalties
+  - Custom power effects for failed resistance checks
+  - Automated placement, targeting, and resolution of Area effect powers, including ones with the Selective extra.
+### Attaching Animations to Powers
+  - Allows configuration of animated effects via Sequencer which are attached to powers and play when they are used.
+  - Allows attachment of macros to powers for fully customizable power effects.
+  - Provides an API for resolving game effects via macros.
+### Integration with Token Action HUD and Visual Active Effects
+  - Integrates rules automation and animation to powers selected via Token Action HUD when that module is active.
+  - Condition assignment an removal are compatible with Visual Active Effects.
 
-## Installation
+Several of these options are configurable under the Game Settings Menu:
+ - Toggle whether the system will automatically prompt to spend a hero point on a failed check.
+ - Toggle whether villains can earn and use hero points.
+ - Toggle whether to prompt for resistance checks for ongoing Afflication effects at the end of a character's turn.
+ - Toggle whether cloud area effects should persist for an additional round.
+ - Add a delay between dice rolling via Dice So Nice and messages displaying to the chat.
 
-Version **1.0.0** has been developed for Foundry VTT **13.351** and MM3e system **1.40.8**. Back up your world before installing or updating modules.
+## Gameplay
 
-1. Download `mm3e-character-sheets-1.0.0.zip` and extract it into your Foundry user-data `Data/modules` directory. The manifest must be at `Data/modules/mm3e-character-sheets/module.json`.
-2. Restart or reload the world and enable **MM3e Character Sheets** in Manage Modules.
-3. Open an Actor or Item and use the sheet configuration control in its title bar to select the corresponding MM3e sheet. You can also set it to be the default sheet for that document type. (The original system sheets remain available.)
+MM3e Extensions expands the automated resolution of rules in several ways:
 
-There are Actor Sheets for Characters, Vehicles, and Headquarters, and Item sheets for Advantages, Equipment, Powers, and Modifiers. Owned Item Sheets inherit the Actor's color and theme; override them on the unlocked Item sheet if desired.
+* *Expanded Actions:* Actors can configure linked power effects, alternate resistances, and custom effects on failure. Linked attacks resolve with single roll.
+* *Power Automations:* Healing automatically rolls and applies recovery, Weaken (on ability scores) automatically reduces scores and restores one point per round. 
+* *Ranged Attacks:* Applies penalties for medium and long range attacks and allows for configurable distances.
+* *Hero Points:* Prompts for rerolls of failed checks for actors who have Hero Points. Optionally allows Villains to have and use Hero Points.
+* *Minion Rules:* Actors with the Minion tag cannot score cricital hits and receive the maximum effect on a failed resistance check. When attacking a Minion, players are given the option to make a routine check or to roll.
+* *Critical Hits:* Prompts to add five ranks to the effect or to select an additional or alternate effect for GM resoltion.
+* *Area Effects:* Enables a placeable template when selected, automatically selects targets in the area, allows the player to select targets in the area when the power has the Selective extra, and allows for a Dodge roll for half effect.
 
-## Design 
+An Actor can be configured as a Villain or Minion in the Options page of the character sheet.
 
-I wanted to design a character sheet that looked more like how characters are presented in written Mutants and Masterminds materials. I also wanted the sheet to be more information-dense, so that a relatively compact window would still let a user see all of the relevant information on the page. All sheets have a Lock button on the upper right - unlock to edit, and lock to save.
+These gameplay features should all work whether the power is clicked directly from the character sheet, from the Attack section of the default character sheet, from the Action section of the [alternate MM3e character sheet](https://github.com/cjpappacena/mm3e-character-sheets), or from **Token Action HUD**.
 
-The Character Sheet has four pages:
+## Module Integration
+MM3e Extensions improves the performance of certain modules within the game world:
 
-- The *Main Page* shows Abilities, Defenses, Actions, Movement, Skills, and Combat Maneuvers. Most of these provide "click to roll" functionality. Actions can be configured directly or can be generated from Powers via the "Generate Action" button.
-- The *Advantages and Equipment Page* shows, well, advantages and equipment. If the Equipment is a Vehicle or HQ then it contains links to the relevant Actor sheet as well as the Equipment sheet.
-- The *Powers Page* lets you create and organize powers. It also uses something called a "Power Grouping" which can be configured to be an Array, a Dynamic Array, a Linked Power, or just a set of powers that go together. (Like if you have an "alien physiology" power which has enhanced abilities, traits, sense, etc.) Since removable items often have multiple powers, it is possible to apply the Removable or Easily Removable flaw to the entire Power Group instead of needing to add it to each individual power. This also helps make sure that rounding works as intended.
-- The *Info Page* has artwork, biographical details, Complications, shows PP breakdown, and alerts on any combinations that break PL limits. This is also where you can select the color theme for the sheet, configure the character as a Hero, Villain, or Minion, and import a character from Hero Lab.
+- If **Token Action HUD for Mutants and Masterminds 3E** is active in the game world, then MM3e Extensions will launch all supported actions and power toggles from the HUD, integrating the above gameplay features into the basic HUD functionality and playing power animations if available (see below).
 
-Vehicle and Headquarters Sheets are pretty self-explanatory. Note that for Vehicles, any movement has to be bought as a Power. 
+- If **Visual Active Effects** is installed, then any active conditions will toggle on and off when they are applied or removed.
 
-For Item Sheets, Advantages has a toggle button for "grants Equipment points" (when unlocked) for compatibility with the base sheet. Equipment just provides a box to describe the game effects, you need to configure any Action associated with Equipment manually. Power Sheets let you select the base power (e.g. Affliction, Damage) and auto-populates the type, range, action, and duration for the power. You can add Modifiers directly or drag Modifier Sheets to the Power Sheet while unlocked.
 
-Modifier Sheets let you set the cost of the modifier and also if the modifier itself is ranked - for example, the Area Extra can be ranked to increase the size of the area effect.
 
-## Hero Lab Imports
+## Animations and Power Macros
+With the **Sequencer** module installed, MM3e Extensions allows a player to configure power animations that play whenever the power is used.
 
-The Character Sheet supports a Hero Lab importer that functions separately from the importer that comes with the base game system. It does a better job parsing the XML for a character and is aware of things like Power Groupings when organizing imported powers. Complicated builds and/or nested Power Groupings may not work correctly, so always review imported characters before use. The included importer is also able to read in a Hero Lab .por file directly, so you don't need to export a character to XML in order to load it into the game. You can load the character into the existing sheet or load it into a different sheet. The importer tells you a lot about the imported build and lets you know if there are obvious PP discrepancies or things that need a closer look.
+A basic attack power animation has three (optional) components:
+* *Cast:* an animation which stretches from the actor to the selected target or area when the power is activated.
+* *Area:* an animation for area powers which plays after the cast.
+* *Effect:* an animation which plays on each target of the attack that it hits.
 
-## Known Issues
+Players can tweak the time that each animation in the sequence plays, the time between stages, and whether the Area or Effect animations should persist. Players can also configure animations for personal powers (like force fields) or travel powers (like teleport).
 
-Character Sheets uses the base MM3e system's roll workflow. In system 1.40.8, a targeted automatic **Linked Damage + Affliction** Action without an attack roll can use incorrect resistance DCs. Check the DCs and resolve manually when needed. For Area Damage, the initial card offers both Dodge and Toughness; roll Dodge first and use the resistance control on its result. 
+In addition to configuring animations as above, a player can attach an animation macro to a power to play upon activation. Simply select the macro from the pulldown menu after clicking "Animation" on the power sheet to see available animations. Available macros must be stored in the "MM3e Power Animations" folder in the Macros tab.
 
-Existing Actions may retain HTML tags in their saved Notes from older imports; edit those Notes to remove them. The sheet does not automatically overwrite a player's existing notes. A combat specialty set to zero loses its Action link and must be reassigned after restoring its ranks.
+MM3e Extensions provides an API for accessing functions that resolve game effects such as targeting, rolling attacks, and resolving resistance checks. See [API-README.md](API-README.md) for details on the API and how to use it for power animations. Configured powers can be saved as macros and can serve as an illustration of how to write custom macros for more complex power animations.
 
-## Missing Features - To Be Added
+## Installation and first use
 
-When a movement power is added to a Character sheet, it currently does not auto-generate it as one of the Movement options on the Main Page. That will be added in the next update.
+Version **1.0.0** requires **Foundry VTT 13.351** and **Zakarik’s MM3e system 1.40.8**. Extensions checks these versions at startup. [Game system repository](https://github.com/Zakarik/foundry-mm3)
 
-## Feedback 
+1. Extract the module ZIP into Foundry’s user data directory. Confirm that the manifest is located in `Data/modules/mm3e-extensions/module.json`.
+2. Launch the world from Setup and enable **MM3e Extensions** under **Manage Modules**. If upgrading a running world, return to Setup, relaunch, and reconnect the clients.
+3. Open **Advanced Actions** in the character sheet header to configure an existing Action. For Healing, Weaken, or an opposed check, open the actor’s power and choose **Power Resolution**.
+4. Under **Configure Settings → MM3e Extensions**, the GM can enable Hero Point prompts, allow villains to spend Hero Points, and choose the Affliction recovery and Cloud options. Mark villains on the character’s **Options** tab.
 
-Report bugs in the repository’s **Issues** tab. Include the Foundry, system, and module versions, other enabled modules, and the steps someone can follow to reproduce the problem. Describe what you expected and what happened. If your report includes a screenshot or error message, remove private world or player details first.
+## Credits and license
 
-## Credits and License
+Green Ronin Publishing publishes *Mutants & Masterminds*. Zakarik maintains the Foundry game system. MM3e Extensions is an independent project developed separately from Zakarik, the MM3e system team, Green Ronin Publishing, and Foundry Gaming.
 
-Green Ronin Publishing publishes *Mutants & Masterminds*. Zakarik maintains the [Foundry game system](https://github.com/Zakarik/foundry-mm3) that this add-on requires. **MM3e Character Sheets** is an independent fan project, developed separately from Zakarik, the MM3e system team, Green Ronin Publishing, and Foundry Gaming.
+I designed the module’s features and used OpenAI Codex to generate much of the module code and help with debugging, documentation, and automated testing. I also tested the module in Foundry as both GM and player. I maintain the module and welcome bug reports through GitHub Issues.
 
-I designed the sheet’s features and used OpenAI Codex to generate much of the module code and help with debugging, documentation, and automated testing. I also tested the sheet in Foundry as both GM and player. I maintain the module and welcome bug reports through GitHub Issues.
-
-The [MIT License](LICENSE) covers the module contributors’ original code and documentation. Third-party content and trademarks remain subject to their respective owners’ rights.
+The MIT License covers the contributors’ original code and documentation. Third-party content and trademarks remain subject to their owners’ rights. [MIT License](LICENSE)
