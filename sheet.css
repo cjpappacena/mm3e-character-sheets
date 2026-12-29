@@ -188,6 +188,8 @@
 .mm3cs-action-degrees { padding: 5px 8px; }
 .mm3cs-action-fields select[multiple] { height: auto; }
 .mm3cs-column-head { font-weight: bold; }
+.mm3cs-movement-power > button[data-command="item"] { min-width: 0; overflow-wrap: anywhere; text-align: left; }
+.mm3cs-movement-power > span { margin-left: auto; text-align: right; }
 .mm3cs-line { padding: 3px 7px; min-height: 22px; display: flex; align-items: center; justify-content: space-between; gap: 6px; border-bottom: 1px solid var(--mm3cs-line); }
 .mm3cs-maneuver small { display: block; }
 .mm3cs-maneuver > :last-child { display: flex; flex-wrap: wrap; gap: 2px; }

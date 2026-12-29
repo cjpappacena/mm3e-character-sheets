@@ -241,6 +241,12 @@ Hooks.once("init", () => {
       };
     }
 
+    async _updateObject(event,formData) {
+      // Applied modifiers are saved exclusively through their owning Power.
+      if (this.#appliedModifier) return;
+      return super._updateObject(event,formData);
+    }
+
     async close(options) {
       await super.close(options);
       this.#sections.clear();
@@ -376,7 +382,8 @@ Hooks.once("init", () => {
         system:{type:group === "defauts" ? "defaut" : "extra",description:entry.data?.description ?? "",
           cout:{fixe:cost.fixe ?? true,rang:cost.rang ?? false,value:Math.abs(cost.value ?? 0)}}
       });
-      return new sheets.modificateur(item,{editable:false,appliedModifier:{
+      // This preview has an ID for its window, but no entry in the world Items collection.
+      return new sheets.modificateur(item,{editable:false,submitOnClose:false,appliedModifier:{
         power,group,index,sourceUuid:entry.sourceUuid,canRemove,version:JSON.stringify(entry)
       }}).render(true);
     }

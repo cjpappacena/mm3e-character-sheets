@@ -171,6 +171,22 @@ function linkedActionDraft(node) {
       dmg:{effet:damage.profile.rank},affliction:{effet:affliction.profile.rank}}};
 }
 
+// Allocation is a power rank, independent of any bonuses on a linked Action.
+function dynamicRanks(item,tree) {
+  const purchased = Number(item.system.cout?.rang);
+  if (!(purchased > 0) || !Number.isFinite(purchased)) return;
+  const use = tree?.uses.get(item.id);
+  let active;
+  if (use?.array.mode === "dynamic") {
+    // A compound option switches all its members together, at their full ranks.
+    active = !use.available ? 0 : use.option.item === item ? use.option.allocation : purchased;
+  } else if (item.system.special === "dynamique") {
+    const saved = item.actor?.system.pwr?.[item.id]?.cout?.rang ?? item.system.cout?.rangDyn;
+    active = Math.min(purchased,Math.max(0,Number(saved) || 0));
+  } else return;
+  return {active,purchased,label:active+"/"+purchased};
+}
+
 export function powerRows(actor, powers, attacks, tree = powerSetTree(actor), opened = new Set()) {
   const pricing = new Map(powers.map(item => [item.id,powerPricing(item)]));
   const members = new Map();
@@ -190,7 +206,11 @@ export function powerRows(actor, powers, attacks, tree = powerSetTree(actor), op
     const explicitlyLinked = Object.values(item.system.extras ?? {}).some(extra =>
       /^(linked|lie|lié)$/i.test(String(extra?.label ?? extra?.name ?? "").trim()));
     const rank = action?.rank ?? item.system.cout?.rang;
-    const summary = effect ? [effect, Number.isFinite(Number(rank)) && !/\d/.test(effect) ? rank : ""].filter(Boolean).join(" ") : "";
+    const ranks = dynamicRanks(item,tree);
+    const summary = ranks
+      ? [effect?.replace(/\s+(\d+)$/, (suffix,n) =>
+          Number(n) === ranks.purchased || Number(n) === ranks.active ? "" : suffix),ranks.label].filter(Boolean).join(" ")
+      : effect ? [effect, Number.isFinite(Number(rank)) && !/\d/.test(effect) ? rank : ""].filter(Boolean).join(" ") : "";
     const disabled = !setAllowsUse(actor,tree,item.id);
     const nativeToggle = canTogglePower(item);
     const actionCode = item.system.action;
@@ -201,7 +221,7 @@ export function powerRows(actor, powers, attacks, tree = powerSetTree(actor), op
     const canToggle = !tree.uses.has(item.id) && tree.parents.get(item.id)?.mode !== "linked" && nativeToggle;
     const warning = missingBase ? "Choose an array base to apply the alternate effect discount." :
       incompatible ? "This Dynamic Effect needs a Dynamic array." : overBudget ? `Effect exceeds the ${budget} PP array limit.` : "";
-    return {id:item.id, name:item.name, summary, children, uses,canToggle,active:!!item.system.activate,isPrimary,
+    return {id:item.id, name:item.name, summary, ranks, children, uses,canToggle,active:!!item.system.activate,isPrimary,
       badge:arrayBadge || (action?.linked || explicitlyLinked || item.getFlag(ID,"linkedPower") ? "Linked" : ""),
       warning,
       descriptors:descriptorText(item.system.descripteurs),
@@ -413,19 +433,42 @@ const TRAVEL_SPEEDS = new Set(["speed","flight","swimming","burrowing","vitesse"
 const MOVEMENT_EFFECTS = new Set([...TRAVEL_SPEEDS,...POWER_EFFECTS.filter(effect => effect.type === "mouvement")
   .map(effect => effect.name.toLowerCase())]);
 
-export function movementPowerRows(powers) {
+const movementName = value => String(value ?? "").trim().toLowerCase().replace(/\s+\d+$/,"");
+
+export function movementPowerRows(powers,tree) {
   const distanceUnit = game.settings.get(SYSTEM,"measuresystem") === "metric" ? "m" : "ft";
-  const normalize = value => String(value ?? "").trim().toLowerCase().replace(/\s+\d+$/,"");
   return powers.flatMap(item => {
     const {cout,type,effetsprincipaux} = item.system;
     const base = item.getFlag(ID,"baseEffect");
-    const effect = [base,effetsprincipaux].map(normalize).find(name => MOVEMENT_EFFECTS.has(name));
+    const effect = [base,effetsprincipaux].map(movementName).find(name => MOVEMENT_EFFECTS.has(name));
     if (type !== "mouvement" && !effect) return [];
     const rank = Number(cout?.rang);
     if (!Number.isFinite(rank) || rank <= 0) return [];
-    const distance = TRAVEL_SPEEDS.has(effect ?? normalize(item.name)) ? speedCalc(rank) : undefined;
-    return [{id:item.id,name:item.name,rank,distance,hasDistance:Number.isFinite(distance),distanceUnit}];
+    const ranks = tree && dynamicRanks(item,tree);
+    const speed = ranks?.active ?? rank;
+    const distance = speed > 0 && TRAVEL_SPEEDS.has(effect ?? movementName(item.name)) ? speedCalc(speed) : undefined;
+    return [{id:item.id,name:item.name,effect,rank:ranks?.label ?? rank,ranks,distance,
+      hasDistance:Number.isFinite(distance),distanceUnit}];
   });
+}
+
+export function characterMovementRows(actor,powers,tree) {
+  const modes = movementRows(actor);
+  const owned = movementPowerRows(powers,tree);
+  // Match names first so a renamed power cannot take another power's exact match.
+  // Retain the native mode key and selection without writing to system.vitesse.
+  for (const field of ["name","effect"]) {
+    for (const power of owned) {
+      if (power.mode || !power[field]) continue;
+      const name = movementName(power[field]);
+      const matches = modes.filter(mode => !mode.power && movementName(mode.name) === name);
+      const mode = matches.find(row => row.selected) ?? matches[0];
+      if (!mode) continue;
+      mode.power = power;
+      power.mode = mode.key;
+    }
+  }
+  return [...modes,...owned.filter(power => !power.mode).map(power => ({power}))];
 }
 
 export function sheetData(actor, editable, unlocked = false, opened = new Set()) {
@@ -480,7 +523,7 @@ export function sheetData(actor, editable, unlocked = false, opened = new Set())
     plWarnings:powerLevelWarnings(actor,skills,actions),
     specialtyTypes:SPECIALTY_TYPES.filter(key => s.competence?.[key]?.list && s.competence[key].modele)
       .map(key => ({key,label:local(CONFIG.MM3.competences[key],key)})),
-    movement:movementRows(actor),
+    movement:characterMovementRows(actor,powers,powerSets),
     maneuvers:maneuverRows(actor,advantages), powers:powerRows(actor,powers,actions,powerSets,opened),
     advantages:advantages.map(item => ({id:item.id,name:item.name,rank:item.system.rang ?? 1,text:plain(item.system.description)})),
     equipment:actor.items.filter(item => item.type === "equipement").map(item => ({id:item.id,name:item.name,rank:item.system.cout,
