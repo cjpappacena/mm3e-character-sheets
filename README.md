@@ -41,8 +41,6 @@ Existing Actions may retain HTML tags in their saved Notes from older imports; e
 
 ## Missing Features - To Be Added
 
-When a movement power is added to a Character sheet, it currently does not auto-generate it as one of the Movement options on the Main Page. That will be added in the next update.
-
 ## Feedback 
 
 Report bugs in the repository’s **Issues** tab. Include the Foundry, system, and module versions, other enabled modules, and the steps someone can follow to reproduce the problem. Describe what you expected and what happened. If your report includes a screenshot or error message, remove private world or player details first.
