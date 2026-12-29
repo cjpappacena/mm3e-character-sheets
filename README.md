@@ -4,7 +4,7 @@ An unofficial add-on for Foundry Virtual Tabletop that provides character and it
 
 ## Installation
 
-Version **1.0.0** has been developed for Foundry VTT **13.351** and MM3e system **1.40.8**. Back up your world before installing or updating modules.
+Version **1.1** has been tested on Foundry VTT **v13 (13.351)** and **v14 (14.371)** with MM3e system **1.40.8**. Back up your world before installing or updating modules.
 
 1. Download `mm3e-character-sheets-1.0.0.zip` and extract it into your Foundry user-data `Data/modules` directory. The manifest must be at `Data/modules/mm3e-character-sheets/module.json`.
 2. Restart or reload the world and enable **MM3e Character Sheets** in Manage Modules.
