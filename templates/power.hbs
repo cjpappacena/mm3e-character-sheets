@@ -69,7 +69,7 @@
       {{else if set}}<span class="mm3cs-power-summary">{{subtotal}} PP</span>{{/if}}
       {{#if array}}<span class="mm3cs-power-summary">Pool {{budget}} PP{{#if dynamic}} · {{remaining}} PP available{{/if}}</span>{{/if}}
       {{#if mixed}}<span class="mm3cs-tag">Partially active</span>{{/if}}
-      <span class="mm3cs-power-summary">{{summary}}</span><span class="mm3cs-descriptors">{{descriptors}}</span>
+      <span class="mm3cs-power-summary"{{#if ranks}} title="Active / purchased ranks"{{/if}}>{{summary}}</span><span class="mm3cs-descriptors">{{descriptors}}</span>
     </summary>
     <div class="mm3cs-power-details">
       {{#if warning}}<p class="mm3cs-item-warning">{{warning}}</p>{{/if}}

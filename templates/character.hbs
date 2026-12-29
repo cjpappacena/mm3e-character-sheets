@@ -109,8 +109,23 @@
           {{/each}}</section>
           <section class="mm3cs-panel"><h2>Movement</h2>
           {{#each movement}}
-            <div class="mm3cs-line">{{#if ../editable}}<button type="button" data-command="movement" data-key="{{key}}" aria-pressed="{{selected}}">{{name}}</button>{{else}}{{name}}{{/if}}
-              <span>Rank {{rank}} · {{distance}} {{distanceUnit}} / round</span></div>
+            {{#if power}}
+              <div class="mm3cs-line mm3cs-movement-power">
+                {{#if key}}
+                  {{#if ../editable}}
+                    <button type="button" data-command="movement" data-key="{{key}}" aria-pressed="{{selected}}"
+                      aria-label="Select {{name}} movement" title="Select {{name}} movement (rank {{rank}})">
+                      <i class="fa-solid fa-person-running" aria-hidden="true"></i>
+                    </button>
+                  {{else if selected}}<i class="fa-solid fa-check" title="Selected movement"></i>{{/if}}
+                {{/if}}
+                <button type="button" data-command="item" data-item="{{power.id}}" aria-label="Open {{power.name}} Power">{{power.name}}</button>
+                <span{{#if power.ranks}} title="Active / purchased ranks"{{/if}}>Rank {{power.rank}}{{#if power.hasDistance}} · {{power.distance}} {{power.distanceUnit}} / round{{/if}}</span>
+              </div>
+            {{else}}
+              <div class="mm3cs-line">{{#if ../editable}}<button type="button" data-command="movement" data-key="{{key}}" aria-pressed="{{selected}}">{{name}}</button>{{else}}{{name}}{{/if}}
+                <span>Rank {{rank}} · {{distance}} {{distanceUnit}} / round</span></div>
+            {{/if}}
           {{/each}}</section>
         </div>
       </div>
