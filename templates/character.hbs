@@ -83,6 +83,7 @@
               <span>{{name}}</span><span>{{bonus}}</span><span>{{rank}}</span><span>{{effect}}</span><span>{{range}}</span><span>{{area}}</span><span>{{crit}}</span>
               {{#if ../editable}}{{#unless unavailable}}</a>{{else}}</div>{{/unless}}{{else}}</div>{{/if}}
               {{#if ../unlocked}}{{#if configurable}}<button type="button" data-command="configure-action" data-key="{{id}}" aria-label="Edit {{name}}">Edit</button>{{/if}}{{/if}}
+              {{#if ../unlocked}}{{#if animateBasic}}<button type="button" data-command="animate-basic" data-key="{{id}}" style="grid-column:1 / -1;justify-self:end;width:auto" aria-label="Configure Animation for {{name}}">Configure Animation</button>{{/if}}{{/if}}
               {{#if failureNotes.length}}<details class="mm3cs-action-notes">
                 <summary>Failure effects for {{name}}</summary>
                 <ul>{{#each failureNotes}}<li>Degree {{degree}} — {{text}}</li>{{/each}}</ul>
