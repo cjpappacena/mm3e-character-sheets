@@ -95,17 +95,20 @@ export async function editAction(actor,id,appearance,canEdit,defaults) {
     const configure = document.createElement("button");
     configure.type = "button";
     configure.textContent = "Configure Animation";
-    configure.addEventListener("click",() => {
-      if (canEdit()) animationEditor()?.(actor,id);
-    });
+    configure.dataset.mm3csAnimation = "";
     content.append(configure);
   }
+  const openAnimation = () => {
+    if (canEdit()) animationEditor()?.(actor,id);
+  };
   const result = await DialogV2.wait({
     classes:["mm3cs","mm3cs-action-editor"],window:{title:id ? "Edit Action" : "Add Action",resizable:true},
     position:{width:640,height:650},content,rejectClose:false,
     render:(_event,dialog) => {
       const form = dialog.element?.querySelector("form");
       if (!form) return;
+      // DialogV2 can rebuild the supplied markup. Bind to the live button on each render.
+      form.querySelector("[data-mm3cs-animation]")?.addEventListener("click",openAnimation);
       addNumberSteppers(form);
       syncControls(form,extension);
       form.addEventListener("change",() => syncControls(form,extension));

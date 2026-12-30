@@ -4,13 +4,17 @@ An unofficial add-on for Foundry Virtual Tabletop that provides character and it
 
 ## Installation
 
-Version **1.2** supports Foundry VTT 13 and 14 with Zakarik's MM3e system **1.40.8**. No other module is required. Back up your world before updating.
+Version **1.2.1** supports Foundry VTT 13 and 14 with Zakarik's MM3e system **1.40.8**. No other module is required. Back up your world before updating.
 
-1. Download [mm3e-character-sheets-1.2.zip](https://github.com/cjpappacena/mm3e-character-sheets/releases/download/v1.2/mm3e-character-sheets-1.2.zip) and extract it into your Foundry user-data `Data/modules` directory. The manifest should be at `Data/modules/mm3e-character-sheets/module.json`.
+1. Download [mm3e-character-sheets-1.2.1.zip](https://github.com/cjpappacena/mm3e-character-sheets/releases/download/v1.2.1/mm3e-character-sheets-1.2.1.zip) and extract it into your Foundry user-data `Data/modules` directory. The manifest should be at `Data/modules/mm3e-character-sheets/module.json`.
 2. Return to Setup, relaunch the world and enable **MM3e Character Sheets** in Manage Modules.
 3. Open an Actor or Item and use the sheet configuration control in its title bar to select the corresponding MM3e sheet. You can also set it to be the default sheet for that document type. (The original system sheets remain available.)
 
 There are Actor Sheets for Characters, Vehicles, and Headquarters, and Item sheets for Advantages, Equipment, Powers, and Modifiers. Owned Item Sheets inherit the Actor's color and theme; override them on the unlocked Item sheet if desired.
+
+## Changes in 1.2.1
+
+- Fixes the **Configure Animation** button in the saved Action editor. With MM3e Automations & Animations enabled, clicking the button now opens the animation picker on Foundry VTT 13 and 14.
 
 ## Changes in 1.2
 
