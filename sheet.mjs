@@ -1,4 +1,4 @@
-import {actionConfiguration} from "./resistance.mjs";
+import {actionConfiguration,animationEditor,AUTOMATIONS} from "./resistance.mjs";
 import {rollStd, speedCalc} from "/systems/mutants-and-masterminds-3e/module/helpers/common.mjs";
 import {PersonnageActorSheet} from "/systems/mutants-and-masterminds-3e/module/sheets/personnage-actor-sheet.mjs";
 import {editAction} from "./action-editor.mjs";
@@ -19,7 +19,6 @@ import {equipmentAssetRows,linkEquipmentAsset,resolveEquipmentAsset,unlinkEquipm
 import {openHeroLabImport} from "./hero-lab-import.mjs";
 export {ID} from "./appearance.mjs";
 const SYSTEM = "mutants-and-masterminds-3e";
-const EXTENSIONS = "mm3e-extensions";
 const POWER_SET_DRAG = "application/x-mm3cs-power-set";
 const CHARACTER_TYPES = ["Hero","Villain","Minion"];
 const ABILITIES = {force:"STR", endurance:"STA", agilite:"AGL", dexterite:"DEX", combativite:"FGT", intelligence:"INT", sensibilite:"AWE", presence:"PRE"};
@@ -276,7 +275,7 @@ export async function usePower(control, event) {
     roll = rolls[index];
   }
   if (!roll?.isConnected) return;
-  // The system and Extensions both listen for clicks on the original roll markup.
+  // The system and Automations & Animations both listen for clicks on the original roll markup.
   roll.dispatchEvent(new MouseEvent("click",{
     bubbles:true,cancelable:true,altKey:event.altKey,shiftKey:event.shiftKey
   }));
@@ -321,7 +320,7 @@ function configuredAreaShape(record) {
   const macroId = record.storage === "macro" && /^Macro\.([^.]+)$/.exec(record.macro ?? "")?.[1];
   if (!macroId) return areaShapeName(record.config?.shape);
   const macro = game.macros?.get(macroId);
-  if (macro?.canExecute) return areaShapeName(macro.flags?.[EXTENSIONS]?.animation?.config?.shape);
+  if (macro?.canExecute) return areaShapeName(macro.flags?.[AUTOMATIONS]?.animation?.config?.shape);
 }
 
 function actionArea(actor, power, attack, description) {
@@ -335,8 +334,8 @@ function actionArea(actor, power, attack, description) {
   if (specified) return specified+" Area";
   if (!attack?.area?.has && !sources.some(source => AREA_WORD.test(source ?? ""))) return "—";
   const shape = extras.map(areaShapeName).find(Boolean)
-    ?? configuredAreaShape(actor.flags?.[EXTENSIONS]?.attackVisuals?.[attack?._id])
-    ?? configuredAreaShape(power?.flags?.[EXTENSIONS]?.visual);
+    ?? configuredAreaShape(actor.flags?.[AUTOMATIONS]?.attackVisuals?.[attack?._id])
+    ?? configuredAreaShape(power?.flags?.[AUTOMATIONS]?.visual);
   return shape ? shape+" Area" : "Area";
 }
 
@@ -344,11 +343,12 @@ export function actionRows(actor, powers) {
   const strategy = actor.system.strategie?.total ?? {};
   const strategyAttack = strategy.attaque ?? 0;
   const strategyEffect = strategy.effet ?? 0;
+  const canAnimate = actor.type === "personnage" && !!animationEditor();
   const basicRow = (id,basic,attack) => {
     const {score} = basicAttackScore(actor,basic,attack);
     return {id,name:basic.name,score,bonus:sig(score+strategyAttack),
       rank:actor.system.caracteristique?.force?.total ?? 0, effect:"Damage",area:"—",range:basic.range,
-      crit:"20",attack:true,builtin:true,resisted:true,strategyAttack,strategyEffect};
+      crit:"20",attack:true,builtin:true,animateBasic:canAnimate,resisted:true,strategyAttack,strategyEffect};
   };
   const savedAttacks = entries(actor.system.attaque);
   const notes = actionConfiguration() ? actor.getFlag(ID,"actionNotes") : undefined;
@@ -383,7 +383,7 @@ export function actionRows(actor, powers) {
   });
   if (isCharacter) {
     for (const [id,basic] of entries(BASIC_ATTACKS)) {
-      if (id !== "mm3csUnarmed0001") continue;
+      if (id !== "mm3csUnarmed0001" && !canAnimate) continue;
       if (!savedAttacks.some(([,attack]) => matchesBasicAttack(attack,id,basic))) attacks.push(basicRow(id,basic));
     }
   }
@@ -485,7 +485,7 @@ export function sheetData(actor, editable, unlocked = false, opened = new Set())
   const pl = Number(s.puissance);
   for (const skill of skills) skill.exceedsPowerLevel = !skill.disabled && Number.isFinite(pl) && pl >= 0 && Number(skill.score) > pl+10;
   const excessiveDefenses = overLimitDefenses(actor);
-  const minion = !!(actor.flags?.[EXTENSIONS]?.minion ?? actor.getFlag(ID,"minion"));
+  const minion = !!(actor.flags?.[AUTOMATIONS]?.minion ?? actor.getFlag(ID,"minion"));
   const characterType = minion ? "Minion" : actor.getFlag(ID,"characterType") === "Villain" ? "Villain" : "Hero";
   const token = actor.token ?? actor.prototypeToken;
   const pp = s.pp ?? {};
@@ -851,6 +851,20 @@ Hooks.once("init", () => {
               return;
             case "generate-actions":
               return generateActions(actor,() => this.buildUnlocked);
+            case "animate-basic": {
+              const edit = animationEditor();
+              if (!edit || !Object.hasOwn(BASIC_ATTACKS,key) || this.#preparingBasicAttack) return;
+              // The animation belongs to a stable Action ID. Create the same record as
+              // the first roll, without dispatching a roll from this editor.
+              this.#preparingBasicAttack = true;
+              try {
+                if (!game.mm3.getAtk(actor,key)) await actor.update(newBasicAttack(actor,key,BASIC_ATTACKS[key]));
+                if (this.buildUnlocked && game.mm3.getAtk(actor,key)) await edit(actor,key);
+              } finally {
+                this.#preparingBasicAttack = false;
+              }
+              return;
+            }
             case "configure-action":
               return editAction(actor,key,actorAppearance(actor),() => this.buildUnlocked);
             case "create-item": {
@@ -943,7 +957,7 @@ Hooks.once("init", () => {
         const type = event.currentTarget.value;
         if (!this.buildUnlocked || !game.user.isGM || !CHARACTER_TYPES.includes(type)) return;
         const minion = type === "Minion";
-        const scope = game.modules.get(EXTENSIONS) || actor.flags?.[EXTENSIONS]?.minion !== undefined ? EXTENSIONS : ID;
+        const scope = game.modules.get(AUTOMATIONS) || actor.flags?.[AUTOMATIONS]?.minion !== undefined ? AUTOMATIONS : ID;
         const patch = {["flags."+scope+".minion"]:minion};
         if (!minion) patch["flags."+ID+".characterType"] = type;
         void actor.update(patch).catch(report);

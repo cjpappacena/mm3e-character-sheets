@@ -4,13 +4,19 @@ An unofficial add-on for Foundry Virtual Tabletop that provides character and it
 
 ## Installation
 
-Version **1.1** has been tested on Foundry VTT **v13 (13.351)** and **v14 (14.371)** with MM3e system **1.40.8**. Back up your world before installing or updating modules.
+Version **1.2** supports Foundry VTT 13 and 14 with Zakarik's MM3e system **1.40.8**. No other module is required. Back up your world before updating.
 
-1. Download `mm3e-character-sheets-1.0.0.zip` and extract it into your Foundry user-data `Data/modules` directory. The manifest must be at `Data/modules/mm3e-character-sheets/module.json`.
-2. Restart or reload the world and enable **MM3e Character Sheets** in Manage Modules.
+1. Download [mm3e-character-sheets-1.2.zip](https://github.com/cjpappacena/mm3e-character-sheets/releases/download/v1.2/mm3e-character-sheets-1.2.zip) and extract it into your Foundry user-data `Data/modules` directory. The manifest should be at `Data/modules/mm3e-character-sheets/module.json`.
+2. Return to Setup, relaunch the world and enable **MM3e Character Sheets** in Manage Modules.
 3. Open an Actor or Item and use the sheet configuration control in its title bar to select the corresponding MM3e sheet. You can also set it to be the default sheet for that document type. (The original system sheets remain available.)
 
 There are Actor Sheets for Characters, Vehicles, and Headquarters, and Item sheets for Advantages, Equipment, Powers, and Modifiers. Owned Item Sheets inherit the Actor's color and theme; override them on the unlocked Item sheet if desired.
+
+## Changes in 1.2
+
+- Adds optional integration with **MM3e Automations & Animations 1.0**. When enabled, the Action editor offers additional resistance and linked effect options.
+- To assign an animation or Script macro, unlock the sheet and choose **Edit** on a saved Action, then **Configure Animation**. Save new Actions or changes to their power links before configuring an animation.
+- For built-in Unarmed and Throw, use **Configure Animation** in the Actions list. Opening it for the first time creates the Action without rolling. Animation changes save separately from Action edits.
 
 ## Design 
 
@@ -39,8 +45,6 @@ Character Sheets uses the base MM3e system's roll workflow. In system 1.40.8, a 
 
 Existing Actions may retain HTML tags in their saved Notes from older imports; edit those Notes to remove them. The sheet does not automatically overwrite a player's existing notes. A combat specialty set to zero loses its Action link and must be reassigned after restoring its ranks.
 
-## Missing Features - To Be Added
-
 ## Feedback 
 
 Report bugs in the repository’s **Issues** tab. Include the Foundry, system, and module versions, other enabled modules, and the steps someone can follow to reproduce the problem. Describe what you expected and what happened. If your report includes a screenshot or error message, remove private world or player details first.
@@ -49,6 +53,6 @@ Report bugs in the repository’s **Issues** tab. Include the Foundry, system, a
 
 Green Ronin Publishing publishes *Mutants & Masterminds*. Zakarik maintains the [Foundry game system](https://github.com/Zakarik/foundry-mm3) that this add-on requires. **MM3e Character Sheets** is an independent fan project, developed separately from Zakarik, the MM3e system team, Green Ronin Publishing, and Foundry Gaming.
 
-I designed the sheet’s features and used OpenAI Codex to generate much of the module code and help with debugging, documentation, and automated testing. I also tested the sheet in Foundry as both GM and player. I maintain the module and welcome bug reports through GitHub Issues.
+I designed the sheet’s features and used OpenAI Codex to generate much of the module code and help with debugging, documentation, and automated testing. I tested earlier versions of the sheet in Foundry as both GM and player. I maintain the module and welcome bug reports through GitHub Issues.
 
 The [MIT License](LICENSE) covers the module contributors’ original code and documentation. Third-party content and trademarks remain subject to their respective owners’ rights.

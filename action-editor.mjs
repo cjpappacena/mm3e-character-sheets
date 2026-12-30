@@ -1,5 +1,5 @@
 import {characterAttackBonus} from "./attack-bonus.mjs";
-import {actionConfiguration,configureResistance,resistanceOptions} from "./resistance.mjs";
+import {actionConfiguration,animationEditor,configureResistance,resistanceOptions} from "./resistance.mjs";
 import {addNumberSteppers} from "./number-steppers.mjs";
 
 const MODULE_ID = "mm3e-character-sheets";
@@ -90,6 +90,16 @@ export async function editAction(actor,id,appearance,canEdit,defaults) {
   content.innerHTML = await foundry.applications.handlebars.renderTemplate(
     "modules/"+MODULE_ID+"/templates/action-editor.hbs",{...controls(actor,attack,appearance,extension),
       extensionFields:extension ? await extension.fields(attack,priorNotes) : ""});
+  // Animations are saved separately on an existing Action. New Actions need an ID first.
+  if (id && actor.type === "personnage" && animationEditor()) {
+    const configure = document.createElement("button");
+    configure.type = "button";
+    configure.textContent = "Configure Animation";
+    configure.addEventListener("click",() => {
+      if (canEdit()) animationEditor()?.(actor,id);
+    });
+    content.append(configure);
+  }
   const result = await DialogV2.wait({
     classes:["mm3cs","mm3cs-action-editor"],window:{title:id ? "Edit Action" : "Add Action",resizable:true},
     position:{width:640,height:650},content,rejectClose:false,
